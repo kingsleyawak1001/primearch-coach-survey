@@ -14,6 +14,10 @@
  * Уведомления: свойство NOTIFY_EMAIL = ваша почта → письмо на каждый новый ответ.
  */
 
+// ID таблицы — часть её адреса: docs.google.com/spreadsheets/d/<ID>/edit.
+// Можно оставить пустым, если скрипт создан из самой таблицы (Расширения → Apps Script).
+const SHEET_ID = "";
+
 const RESP_SHEET = "responses";
 const EX_SHEET = "exercises";
 const CHUNK = 45000; // в ячейке Google Sheets максимум 50 000 символов
@@ -87,7 +91,7 @@ function doGet(e) {
   const key = PropertiesService.getScriptProperties().getProperty("EXPORT_KEY");
   if (!key || p.key !== key) return out_({ ok: true, service: "primearch-coach-survey" });
 
-  const sh = SpreadsheetApp.getActive().getSheetByName(RESP_SHEET);
+  const sh = ss_().getSheetByName(RESP_SHEET);
   if (!sh || sh.getLastRow() < 2) return out_([]);
   const values = sh.getRange(2, 1, sh.getLastRow() - 1, RESP_HEADERS.length).getValues();
   const first = RESP_HEADERS.indexOf("json");
@@ -113,12 +117,16 @@ function notify_(d, count) {
       "Primearch: новый ответ — " + (d.disciplineName || d.discipline) + " (v" + (d.version || 1) + ")",
       "Тренер: " + who + "\nДисциплина: " + d.discipline + (d.disciplineName ? " / " + d.disciplineName : "") +
       "\nУпражнения: подходит " + count("kept") + ", изменено " + count("edited") + ", убрано " + count("removed") + ", своих " + count("added") +
-      "\n\nВсе ответы — в таблице: " + SpreadsheetApp.getActive().getUrl());
+      "\n\nВсе ответы — в таблице: " + ss_().getUrl());
   } catch (e) { /* письмо не обязательно */ }
 }
 
+function ss_() {
+  return SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActive();
+}
+
 function sheet_(name, headers) {
-  const ss = SpreadsheetApp.getActive();
+  const ss = ss_();
   let sh = ss.getSheetByName(name);
   if (!sh) {
     sh = ss.insertSheet(name);
@@ -142,4 +150,9 @@ function out_(obj) {
 function setup() {
   sheet_(RESP_SHEET, RESP_HEADERS);
   sheet_(EX_SHEET, EX_HEADERS);
+  const props = PropertiesService.getScriptProperties();
+  if (!props.getProperty("EXPORT_KEY")) {
+    props.setProperty("EXPORT_KEY", Utilities.getUuid().replace(/-/g, "") + Utilities.getUuid().replace(/-/g, ""));
+  }
+  // Ключ выгрузки виден в «Настройки проекта → Свойства скрипта → EXPORT_KEY».
 }
