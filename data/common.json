@@ -1,0 +1,36 @@
+{
+  "qualities": [
+    "max_strength",
+    "power",
+    "speed",
+    "strength_endurance",
+    "anaerobic_endurance",
+    "aerobic_endurance",
+    "mobility",
+    "balance",
+    "grip",
+    "skill",
+    "body_composition"
+  ],
+  "recordTypes": {
+    "reps":          { "units": { "reps": ["reps"] } },
+    "reps_load":     { "units": { "reps": ["reps"], "load": ["kg", "pct_1rm", "pct_bw"] } },
+    "reps_load_rpe": { "units": { "reps": ["reps"], "load": ["kg", "pct_1rm"], "rpe": ["rpe10"] } },
+    "distance_time": { "units": { "distance": ["m", "km"], "time": ["mmss", "s", "hmmss"] } },
+    "distance":      { "units": { "distance": ["cm", "m"] } },
+    "time":          { "units": { "time": ["s", "mmss"] } },
+    "time_load":     { "units": { "time": ["s", "mmss"], "load": ["kg", "pct_bw"] } },
+    "height":        { "units": { "height": ["cm"] } },
+    "range":         { "units": { "range": ["cm", "deg"] } },
+    "level":         { "units": { "level": ["lvl5", "lvl3"] } },
+    "rounds_rpe":    { "units": { "rounds": ["rounds"], "minutes": ["min"], "rpe": ["rpe10"] } },
+    "session":       { "units": { "minutes": ["min"], "rpe": ["rpe10"] } }
+  },
+  "kinds": ["result", "load", "both"],
+  "better": ["up", "down", "none"],
+  "enteredBy": ["athlete", "coach", "coach_group"],
+  "athleteLevels": ["beginner", "amateur", "competitive", "pro"],
+  "formats": ["individual", "group", "team"],
+  "tracking": ["notebook", "chat", "spreadsheet", "app", "memory", "none"],
+  "techHow": ["eye", "video", "counter", "partner", "none"]
+}

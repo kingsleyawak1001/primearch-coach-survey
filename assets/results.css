@@ -1,0 +1,31 @@
+.wrap-wide { max-width: 980px; }
+.file-btn { display: inline-grid; place-items: center; cursor: pointer; }
+.r-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 4px; }
+.r-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 10px; }
+.r-tab { flex: none; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 6px 12px; font-size: 14px; min-height: 38px; }
+.r-tab.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.r-tab b { margin-left: 4px; }
+.r-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.r-table th, .r-table td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.r-table th { color: var(--muted); font-weight: 600; font-size: 13px; }
+.r-num { text-align: right !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.r-meter { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; min-width: 80px; }
+.r-meter i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+.r-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+.r-pills .badge { font-size: 12px; }
+.r-ex { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin: 10px 0; background: var(--bg); }
+.r-ex summary { cursor: pointer; list-style: none; }
+.r-ex summary::-webkit-details-marker { display: none; }
+.r-ex-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.r-ex-head b { font-size: 16px; }
+.r-coach { border-top: 1px solid var(--line); padding: 8px 0 2px; font-size: 14px; }
+.r-coach .who { font-weight: 600; }
+.r-coach dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 10px; margin: 4px 0 0; }
+.r-coach dt { color: var(--muted); }
+.r-coach dd { margin: 0; }
+.r-q { margin: 14px 0; }
+.r-q h4 { margin: 0 0 6px; font-size: 15px; }
+.r-ans { background: var(--bg); border-radius: 10px; padding: 8px 10px; margin: 6px 0; font-size: 14px; white-space: pre-wrap; }
+.r-ans .who { display: block; color: var(--muted); font-size: 12px; margin-bottom: 2px; }
+.r-empty { color: var(--muted); font-size: 14px; }
+.r-scroll { overflow-x: auto; }

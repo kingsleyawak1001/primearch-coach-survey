@@ -1,0 +1,30 @@
+{
+  "id": "other",
+  "name": { "ru": "Другая дисциплина" },
+  "icon": "🏅",
+  "askName": true,
+  "styleHint": { "ru": "Разновидность или стиль" },
+  "structureHint": { "ru": "Как устроено соревнование или занятие: отрезки работы и отдыха, длительность, категории. Если соревнований нет (йога, стретчинг) — что значит «стать лучше»." },
+  "exercises": [
+    {
+      "id": "run",
+      "name": { "ru": "Бег" },
+      "record": "distance_time",
+      "kind": "both",
+      "better": "down",
+      "resultMetric": { "ru": "Темп, время на 3 км" },
+      "loadMetric": { "ru": "Км в неделю" }
+    },
+    {
+      "id": "push_ups",
+      "name": { "ru": "Отжимания" },
+      "record": "reps",
+      "kind": "both",
+      "better": "up",
+      "resultMetric": { "ru": "Максимум за подход" },
+      "loadMetric": { "ru": "Повторы за тренировку" }
+    }
+  ],
+  "suggestions": [],
+  "technicalActions": []
+}

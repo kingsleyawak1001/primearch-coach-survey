@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <base href="../">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Primearch · Ответы тренеров</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/results.css">
+</head>
+<body>
+  <main id="app" class="wrap wrap-wide">
+    <header class="hero">
+      <div class="brand">Primearch · только для команды</div>
+      <h1>Ответы тренеров</h1>
+    </header>
+
+    <section class="sec" id="src">
+      <label class="field"><span class="lbl">URL приёмника (Apps Script, …/exec)</span>
+        <input type="text" id="r-url" placeholder="https://script.google.com/macros/s/…/exec"></label>
+      <label class="field"><span class="lbl">Ключ выгрузки (EXPORT_KEY)</span>
+        <input type="password" id="r-key" autocomplete="off"></label>
+      <label class="check"><input type="checkbox" id="r-remember" checked><span>Запомнить на этом устройстве</span></label>
+      <div class="actions">
+        <button type="button" class="btn" id="r-load">Загрузить из таблицы</button>
+        <label class="btn-ghost file-btn">Открыть файлы .json<input type="file" id="r-file" accept=".json,application/json" multiple hidden></label>
+      </div>
+      <p class="hint" id="r-status"></p>
+    </section>
+
+    <div id="r-out"></div>
+  </main>
+  <script src="assets/config.js"></script>
+  <script src="assets/results.js"></script>
+</body>
+</html>

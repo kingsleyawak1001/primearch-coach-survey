@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Primearch · Опрос тренеров</title>
+  <script>
+    // Неизвестный адрес → на главную страницу сайта (первый сегмент пути на github.io — имя репозитория).
+    (function () {
+      var p = location.pathname.split("/").filter(Boolean);
+      var root = location.hostname.endsWith("github.io") && p.length ? "/" + p[0] + "/" : "/";
+      location.replace(root);
+    })();
+  </script>
+</head>
+<body><p><a href="./">Опрос тренеров Primearch</a></p></body>
+</html>
