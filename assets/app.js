@@ -753,7 +753,11 @@
     let ok = false;
     try {
       // text/plain — «простой» запрос без preflight, Apps Script его принимает.
-      const r = await fetch(CFG.endpoint, { method: "POST", body: JSON.stringify(data), redirect: "follow" });
+      // credentials: "omit" — без cookie Google: иначе у тренеров, вошедших в Google, запрос уходит не туда.
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 30000);
+      const r = await fetch(CFG.endpoint, { method: "POST", body: JSON.stringify(data), redirect: "follow", credentials: "omit", signal: ctl.signal });
+      clearTimeout(timer);
       const res = await r.json();
       ok = !!(res && res.ok);
     } catch (e) {

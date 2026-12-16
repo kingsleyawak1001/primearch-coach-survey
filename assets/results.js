@@ -49,7 +49,7 @@
     else localStorage.removeItem(KEY_STORE);
     status("Загружаю…");
     try {
-      const r = await fetch(u + (u.includes("?") ? "&" : "?") + "key=" + encodeURIComponent(k));
+      const r = await fetch(u + (u.includes("?") ? "&" : "?") + "key=" + encodeURIComponent(k), { credentials: "omit" });
       const data = await r.json();
       if (!Array.isArray(data)) return status("Приёмник ответил, но не отдал список. Проверьте EXPORT_KEY в свойствах скрипта.", true);
       ALL = data;
