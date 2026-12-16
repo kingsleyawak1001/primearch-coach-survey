@@ -1,4 +1,4 @@
-# Primearch: опрос тренеров
+# Опрос тренеров
 
 Статический сайт (GitHub Pages), на котором тренеры подтверждают, правят и дополняют метрики своего вида спорта.
 Ответы уходят в Google Таблицу через Google Apps Script. Сборки нет, зависимостей нет, аналитики и трекеров нет.
@@ -51,7 +51,7 @@ python3 -m http.server 8765
 
 ## 1. Приёмник ответов: Google Таблица + Apps Script
 
-1. Создайте новую Google Таблицу, например «Primearch: ответы тренеров».
+1. Создайте новую Google Таблицу, например «Ответы тренеров».
 2. В ней откройте **Расширения → Apps Script**. Удалите всё в `Code.gs` и вставьте содержимое `apps-script/Code.gs`. Сохраните.
 3. В редакторе выберите функцию `setup` и нажмите **Выполнить**. Google попросит доступ к таблице: разрешите. Появятся листы `responses` и `exercises`.
 4. **Развернуть → Новое развертывание → тип «Веб-приложение»**:
@@ -86,19 +86,19 @@ git init -b main
 ```
 
 ```bash
-git add . && git commit -m "Опрос тренеров Primearch: 9 дисциплин"
+git add . && git commit -m "Опрос тренеров: 9 дисциплин"
 ```
 
 ```bash
-gh repo create primearch-coach-survey --public --source=. --push
+gh repo create coach-survey --public --source=. --push
 ```
 
 Затем на GitHub: **Settings → Pages → Build and deployment → Source: Deploy from a branch → `main` / `(root)` → Save**.
-Через минуту сайт будет на `https://<user>.github.io/primearch-coach-survey/`.
+Через минуту сайт будет на `https://<user>.github.io/coach-survey/`.
 
 Бесплатный GitHub Pages работает только с публичными репозиториями. В репозитории нет ничего секретного: URL приёмника и так виден в браузере, а ключ выгрузки хранится в Apps Script.
 
-Поддомен вместо github.io (например `survey.primearch.org`): **Settings → Pages → Custom domain** и CNAME-запись у регистратора на `<user>.github.io`.
+Поддомен вместо github.io (например `survey.example.com`): **Settings → Pages → Custom domain** и CNAME-запись у регистратора на `<user>.github.io`.
 
 ## 3. Проверка перед рассылкой
 

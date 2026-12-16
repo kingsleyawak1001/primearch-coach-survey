@@ -1,5 +1,5 @@
 /**
- * Primearch — приёмник ответов опроса тренеров.
+ * Приёмник ответов опроса тренеров.
  * Google Apps Script, привязанный к Google-таблице (Расширения → Apps Script).
  *
  * Листы создаются сами:
@@ -89,7 +89,7 @@ function doPost(e) {
 function doGet(e) {
   const p = (e && e.parameter) || {};
   const key = PropertiesService.getScriptProperties().getProperty("EXPORT_KEY");
-  if (!key || p.key !== key) return out_({ ok: true, service: "primearch-coach-survey" });
+  if (!key || p.key !== key) return out_({ ok: true, service: "coach-survey" });
 
   const sh = ss_().getSheetByName(RESP_SHEET);
   if (!sh || sh.getLastRow() < 2) return out_([]);
@@ -114,7 +114,7 @@ function notify_(d, count) {
     const c = d.coach || {};
     const who = [c.name, c.contact].filter(Boolean).join(", ") || "без имени";
     MailApp.sendEmail(to,
-      "Primearch: новый ответ — " + (d.disciplineName || d.discipline) + " (v" + (d.version || 1) + ")",
+      "Опрос тренеров: новый ответ — " + (d.disciplineName || d.discipline) + " (v" + (d.version || 1) + ")",
       "Тренер: " + who + "\nДисциплина: " + d.discipline + (d.disciplineName ? " / " + d.disciplineName : "") +
       "\nУпражнения: подходит " + count("kept") + ", изменено " + count("edited") + ", убрано " + count("removed") + ", своих " + count("added") +
       "\n\nВсе ответы — в таблице: " + ss_().getUrl());

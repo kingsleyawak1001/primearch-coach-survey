@@ -1,8 +1,8 @@
-/* Primearch — просмотр ответов тренеров. Страница для команды, без ссылок с сайта. */
+/* просмотр ответов тренеров. Страница для команды, без ссылок с сайта. */
 (function () {
   "use strict";
-  const CFG = window.PRIMEARCH_CONFIG || {};
-  const KEY_STORE = "primearch-results:src";
+  const CFG = window.SURVEY_CONFIG || {};
+  const KEY_STORE = "coach-survey-results:src";
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const url = (p) => new URL(p, document.baseURI).href;
@@ -33,7 +33,7 @@
     $("r-out").addEventListener("change", (e) => {
       if (e.target.id === "r-latest") { latestOnly = e.target.checked; render(); }
     });
-    window.__primearchShow = (arr) => { ALL = arr; render(); }; // для проверки
+    window.__surveyShow = (arr) => { ALL = arr; render(); }; // для проверки
   }
 
   function status(msg, err) {
@@ -210,7 +210,7 @@
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "primearch-answers-" + (b.dataset.act === "dl" ? current : "all") + "-" + new Date().toISOString().slice(0, 10) + ".json";
+    a.download = "coach-answers-" + (b.dataset.act === "dl" ? current : "all") + "-" + new Date().toISOString().slice(0, 10) + ".json";
     document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }

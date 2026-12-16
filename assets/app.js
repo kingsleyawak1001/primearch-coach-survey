@@ -1,11 +1,11 @@
-/* Primearch — опрос тренеров. Без сборки, без зависимостей, без аналитики. */
+/* опрос тренеров. Без сборки, без зависимостей, без аналитики. */
 (function () {
   "use strict";
 
-  const CFG = window.PRIMEARCH_CONFIG || {};
+  const CFG = window.SURVEY_CONFIG || {};
   const LANG = new URLSearchParams(location.search).get("lang") || CFG.lang || "ru";
   const SCHEMA_VERSION = 1;
-  const STORE_PREFIX = "primearch-coach-survey:v1:";
+  const STORE_PREFIX = "coach-survey:v1:";
   const app = document.getElementById("app");
 
   let T = {}, C = null, D = null, EX = null, S = null;
@@ -66,7 +66,7 @@
 
   // ---------- chooser ----------
   async function renderChooser(list, error) {
-    document.title = t("brand") + " · " + t("pageTitle");
+    document.title = t("brand");
     const ids = list.groups.flatMap((g) => g.items).concat([list.other]);
     const ds = {};
     (await Promise.all(ids.map((id) => getJSON("data/" + id + ".json")))).forEach((d) => (ds[d.id] = d));
@@ -205,7 +205,7 @@
 
   function renderSurvey(restored) {
     const dname = L(D.name);
-    document.title = dname + " · " + t("brand") + " · " + t("pageTitle");
+    document.title = dname + " · " + t("brand");
     app.innerHTML = `
       <div class="topbar">
         <div class="topbar-row">
@@ -218,7 +218,7 @@
       </div>
       <div class="wrap">
         <header class="hero">
-          <div class="brand">${esc(t("brand"))} · ${esc(t("pageTitle"))}</div>
+          <div class="brand">${esc(t("brand"))}</div>
           <h1><span aria-hidden="true">${D.icon || ""}</span> ${esc(dname)}</h1>
           <p class="lead">${esc(t("intro.lead"))}</p>
           ${guide(restored)}
@@ -789,7 +789,7 @@
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `primearch-${data.discipline}-${data.responseId.slice(0, 8)}-v${data.version}.json`;
+    a.download = `coach-survey-${data.discipline}-${data.responseId.slice(0, 8)}-v${data.version}.json`;
     document.body.appendChild(a);
     a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
