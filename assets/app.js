@@ -759,7 +759,7 @@
       const r = await fetch(CFG.endpoint, { method: "POST", body: JSON.stringify(data), redirect: "follow", credentials: "omit", signal: ctl.signal });
       clearTimeout(timer);
       const res = await r.json();
-      ok = !!(res && res.ok);
+      ok = !!(res && res.ok && res.responseId === data.responseId); // только подтверждение именно этого ответа
     } catch (e) {
       ok = false;
     }
