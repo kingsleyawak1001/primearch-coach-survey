@@ -21,6 +21,15 @@
     },
     {
       "title": {
+        "ru": "Бег и лёгкая атлетика"
+      },
+      "items": [
+        "running",
+        "athletics"
+      ]
+    },
+    {
+      "title": {
         "ru": "Сила"
       },
       "items": [
@@ -34,7 +43,8 @@
       },
       "items": [
         "gym",
-        "bodybuilding"
+        "bodybuilding",
+        "crossfit"
       ]
     },
     {

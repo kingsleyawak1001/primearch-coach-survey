@@ -1,0 +1,214 @@
+{
+  "id": "crossfit",
+  "name": {
+    "ru": "Кроссфит"
+  },
+  "icon": "🔥",
+  "styleHint": {
+    "ru": "Например: бокс-клуб, подготовка к соревнованиям, Open, любители и выступающие"
+  },
+  "termExamples": {
+    "result": {
+      "ru": "время бенчмарка ↓ или 1ПМ в рывке ↑"
+    },
+    "load": {
+      "ru": "тренировок в неделю и тяжесть 1–10"
+    },
+    "test": {
+      "ru": "бенчмарк-комплексы раз в 2–3 месяца"
+    }
+  },
+  "exercises": [
+    {
+      "id": "wod",
+      "name": {
+        "ru": "Комплекс дня (WOD)"
+      },
+      "record": "time",
+      "kind": "both",
+      "better": "down",
+      "resultMetric": {
+        "ru": "Время или раунды"
+      },
+      "loadMetric": {
+        "ru": "Тренировок в неделю"
+      },
+      "example": {
+        "ru": "Время или раунды + повторы, версия Rx или Scaled, вес. Сравнивать только одинаковые комплексы. Вводит атлет или тренер с доски."
+      }
+    },
+    {
+      "id": "benchmark",
+      "name": {
+        "ru": "Бенчмарк-комплекс (например «Fran»)"
+      },
+      "record": "time",
+      "kind": "result",
+      "better": "down",
+      "resultMetric": {
+        "ru": "Время"
+      },
+      "loadMetric": {
+        "ru": "—"
+      },
+      "test": {
+        "protocol": {
+          "ru": "Тот же комплекс, те же веса, после разминки"
+        },
+        "everyWeeks": 10
+      },
+      "example": {
+        "ru": "Повтор раз в 2–3 месяца. Обязательно отметить Rx или Scaled."
+      }
+    },
+    {
+      "id": "snatch",
+      "name": {
+        "ru": "Рывок / толчок: максимум"
+      },
+      "record": "reps_load",
+      "kind": "result",
+      "better": "up",
+      "resultMetric": {
+        "ru": "1ПМ, кг"
+      },
+      "loadMetric": {
+        "ru": "—"
+      },
+      "example": {
+        "ru": "Максимум в одном повторении. Раз в 6–8 недель. Вводит атлет."
+      }
+    },
+    {
+      "id": "squat",
+      "name": {
+        "ru": "Присед со штангой"
+      },
+      "record": "reps_load_rpe",
+      "kind": "both",
+      "better": "up",
+      "resultMetric": {
+        "ru": "Вес на 5 повторов"
+      },
+      "loadMetric": {
+        "ru": "Подъёмы за неделю"
+      },
+      "example": {
+        "ru": "Вес, повторы, RPE. Вводит атлет."
+      }
+    },
+    {
+      "id": "gymnastics",
+      "name": {
+        "ru": "Гимнастика: подтягивания, выходы, отжимания в стойке"
+      },
+      "record": "reps",
+      "kind": "result",
+      "better": "up",
+      "resultMetric": {
+        "ru": "Максимум подряд"
+      },
+      "loadMetric": {
+        "ru": "—"
+      },
+      "example": {
+        "ru": "Максимум повторов без остановки. Раз в 6 недель."
+      }
+    },
+    {
+      "id": "engine",
+      "name": {
+        "ru": "Гребля или эирбайк"
+      },
+      "record": "distance_time",
+      "kind": "result",
+      "better": "down",
+      "resultMetric": {
+        "ru": "Время на 2 км или калории за 1 мин"
+      },
+      "loadMetric": {
+        "ru": "—"
+      },
+      "example": {
+        "ru": "Тест выносливости раз в 6 недель."
+      }
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "du",
+      "name": {
+        "ru": "Двойные прыжки на скакалке"
+      },
+      "record": "reps",
+      "kind": "result",
+      "better": "up",
+      "resultMetric": {
+        "ru": "Подряд"
+      },
+      "loadMetric": {
+        "ru": "—"
+      }
+    },
+    {
+      "id": "hspu",
+      "name": {
+        "ru": "Отжимания в стойке"
+      },
+      "record": "reps",
+      "kind": "result",
+      "better": "up",
+      "resultMetric": {
+        "ru": "Подряд"
+      },
+      "loadMetric": {
+        "ru": "—"
+      }
+    },
+    {
+      "id": "deadlift",
+      "name": {
+        "ru": "Становая тяга"
+      },
+      "record": "reps_load",
+      "kind": "result",
+      "better": "up",
+      "resultMetric": {
+        "ru": "1ПМ"
+      },
+      "loadMetric": {
+        "ru": "—"
+      }
+    },
+    {
+      "id": "run",
+      "name": {
+        "ru": "Бег 1 км"
+      },
+      "record": "distance_time",
+      "kind": "result",
+      "better": "down",
+      "resultMetric": {
+        "ru": "Время"
+      },
+      "loadMetric": {
+        "ru": "—"
+      }
+    }
+  ],
+  "technicalActions": [],
+  "example": {
+    "coachViewAthlete": {
+      "ru": "Регулярность, бенчмарки и максимумы, сколько тяжёлых тренировок подряд, жалобы на плечи и поясницу."
+    },
+    "coachViewGroup": {
+      "ru": "Кто готов к Rx, кто перегружен (тяжесть 9–10 несколько дней подряд), кто пропал."
+    },
+    "athleteInput30s": {
+      "ru": "WOD 12:40, Scaled. Тяжесть 9/10. Плечо в порядке."
+    },
+    "comment": {
+      "ru": "Каждый вес и подход руками вводить не будут — только итог комплекса и максимумы."
+    }
+  }
+}
