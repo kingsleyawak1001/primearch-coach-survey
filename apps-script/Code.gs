@@ -28,7 +28,7 @@ const MAX_BODY = 300000;
 const RESP_HEADERS = [
   "receivedAt", "submittedAt", "responseId", "version", "discipline", "disciplineName",
   "name", "instagram", "athleteLevels", "athletesCount", "kept", "edited", "removed", "added",
-  "mainProblem", "athleteInput30s", "alerts", "json", "json_2", "json_3", "json_4", "json_5", "json_6"
+  "mainProblem", "idealLog", "alerts", "json", "json_2", "json_3", "json_4", "json_5", "json_6"
 ];
 const EX_HEADERS = [
   "receivedAt", "responseId", "version", "discipline", "coach", "exerciseId", "status", "reviewed", "name",
@@ -59,12 +59,12 @@ function doPost(e) {
     const ca = d.coachAthlete || {};
     const who = [c.name, c.instagram ? "@" + c.instagram : ""].filter(Boolean).join(" ");
     const count = (s) => d.exercises.filter((x) => x.status === s).length;
-    const list = (v) => (Array.isArray(v) ? v.join(", ") : v || "");
+    const list = (v) => (Array.isArray(v) ? v.join(", ") : v && typeof v === "object" ? Object.keys(v).map((k) => k + ": " + v[k]).join("; ") : v || "");
     const row = [
       now, d.submittedAt || "", d.responseId, d.version || 1, d.discipline, d.disciplineName || "",
       c.name || "", c.instagram ? "@" + c.instagram : "", list(ca.levels), ca.count || "",
       count("kept"), count("edited"), count("removed"), count("added"),
-      ca.mainProblem || "", ca.input30 || "", list(ca.alerts)
+      ca.mainProblem || "", ca.idealLog || "", list(ca.alerts)
     ].map(safe_).concat(parts);
 
     const exRows = d.exercises.map((x) => [
@@ -75,9 +75,13 @@ function doPost(e) {
       x.loadCorridor, x.overloadSign, x.enteredBy, (x.levels || []).join(", "), !!x.bilateral, x.comment
     ].map(safe_));
 
-    const caRows = Object.keys(ca).filter((k) => list(ca[k]) !== "").map((k) => [
-      now, d.responseId, d.version || 1, d.discipline, who, k, list(ca[k])
-    ].map(safe_));
+    const caRows = [];
+    Object.keys(ca).forEach((k) => {
+      const v = ca[k];
+      if (v && typeof v === "object" && !Array.isArray(v)) Object.keys(v).forEach((it) => caRows.push([now, d.responseId, d.version || 1, d.discipline, who, k + "." + it, v[it]]));
+      else if (list(v) !== "") caRows.push([now, d.responseId, d.version || 1, d.discipline, who, k, list(v)]);
+    });
+    caRows.forEach((r, i) => (caRows[i] = r.map(safe_)));
 
     const lock = LockService.getScriptLock();
     lock.waitLock(15000);

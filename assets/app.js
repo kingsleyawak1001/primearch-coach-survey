@@ -133,7 +133,7 @@
 
   function freshState() {
     const ca = {};
-    caFields().forEach((f) => (ca[f.k] = f.type === "chips" ? [] : ""));
+    caFields().forEach((f) => (ca[f.k] = f.type === "chips" ? [] : f.type === "matrix" ? {} : ""));
     return {
       responseId: uid(),
       discipline: D.id,
@@ -437,13 +437,19 @@
     const php = ph === "coachAthlete.ph." + f.k ? "" : ph;
     const b = "ca." + f.k;
     let html;
-    if (f.type === "chips") html = `<div class="field"><span class="lbl">${esc(label)}</span>${chips(b, caList(f), caNs(f))}</div>`;
+    if (f.type === "matrix") {
+      const note = t("coachAthlete.f." + f.k + "Note");
+      if (!S.ca[f.k] || typeof S.ca[f.k] !== "object" || Array.isArray(S.ca[f.k])) S.ca[f.k] = {};
+      html = `<div class="field"><span class="lbl">${esc(label)}</span>${note.indexOf("coachAthlete.") ? `<span class="hint mx-note">${esc(note)}</span>` : ""}
+        <div class="mx">${C.ca[f.items].map((it) => `<div class="mx-row"><div class="mx-name">${esc(t("enums.ca." + f.items + "." + it))}</div>
+          ${seg(b + "." + it, C.ca[f.opts], (v) => t("enums.ca." + f.opts + "." + v), { small: true })}</div>`).join("")}</div></div>`;
+    } else if (f.type === "chips") html = `<div class="field"><span class="lbl">${esc(label)}</span>${chips(b, caList(f), caNs(f))}</div>`;
     else if (f.type === "seg") html = `<div class="field"><span class="lbl">${esc(label)}</span>${seg(b, caList(f), (v) => t(caNs(f) + "." + v), { small: true })}</div>`;
     else if (f.type === "area") html = field(label, textarea(b, php, 3));
     else html = field(label, input(b, php));
     return html + (f.ex ? exampleBox(e[f.ex]) : "");
   }
-  const caAnswered = (f) => { const v = S.ca[f.k]; return Array.isArray(v) ? v.length > 0 : !!String(v || "").trim(); };
+  const caAnswered = (f) => { const v = S.ca[f.k]; return Array.isArray(v) ? v.length > 0 : v && typeof v === "object" ? Object.keys(v).length > 0 : !!String(v || "").trim(); };
   function caCounts() {
     return { n: C.caBlocks.filter((b) => b.fields.some(caAnswered)).length, m: C.caBlocks.length };
   }
@@ -648,7 +654,7 @@
   function payload() {
     const tx = (v) => String(v || "").trim();
     const ca = {};
-    caFields().forEach((f) => (ca[f.k] = Array.isArray(S.ca[f.k]) ? S.ca[f.k] : tx(S.ca[f.k])));
+    caFields().forEach((f) => (ca[f.k] = Array.isArray(S.ca[f.k]) ? S.ca[f.k] : f.type === "matrix" ? Object.assign({}, S.ca[f.k]) : tx(S.ca[f.k])));
     const out = {
       schemaVersion: SCHEMA_VERSION,
       responseId: S.responseId,

@@ -265,13 +265,6 @@
       "replace",
       "nothing"
     ],
-    "device": [
-      "phone",
-      "watch",
-      "paper",
-      "tells_coach",
-      "coach_phone"
-    ],
     "motivate": [
       "reminder",
       "coach_sees",
@@ -280,17 +273,6 @@
       "ranking",
       "required",
       "nothing"
-    ],
-    "report": [
-      "pain",
-      "sleep",
-      "illness",
-      "fatigue",
-      "weight",
-      "missed_reason",
-      "stress",
-      "cycle",
-      "nutrition"
     ],
     "coachDevice": [
       "phone",
@@ -327,6 +309,83 @@
       "nutritionist",
       "club",
       "nobody"
+    ],
+    "logItems": [
+      "attendance",
+      "duration",
+      "srpe",
+      "plan_done",
+      "results",
+      "feel",
+      "pain",
+      "note",
+      "media"
+    ],
+    "logNeed": [
+      "must",
+      "ok",
+      "no"
+    ],
+    "logTime": [
+      "s10",
+      "s30",
+      "s60",
+      "m2"
+    ],
+    "notFilled": [
+      "remind_same_day",
+      "remind_next",
+      "coach_list",
+      "coach_enters",
+      "nothing"
+    ],
+    "coachEnters": [
+      "attendance",
+      "tests",
+      "technique",
+      "weigh_in",
+      "comp_results",
+      "plan_mark"
+    ],
+    "stateItems": [
+      "sleep_hours",
+      "sleep_quality",
+      "fatigue",
+      "soreness",
+      "pain",
+      "mood",
+      "illness",
+      "body_weight",
+      "resting_hr",
+      "cycle",
+      "missed_reason"
+    ],
+    "stateNeed": [
+      "daily",
+      "before",
+      "issue",
+      "no"
+    ],
+    "scale": [
+      "s5",
+      "s10",
+      "emoji"
+    ],
+    "painInfo": [
+      "where",
+      "how_much",
+      "limits",
+      "since",
+      "seen_doctor",
+      "worse"
+    ],
+    "onBad": [
+      "lower_load",
+      "change_plan",
+      "contact",
+      "cancel",
+      "to_doctor",
+      "watch"
     ]
   },
   "caBlocks": [
@@ -406,42 +465,70 @@
       "id": "input",
       "fields": [
         {
-          "k": "input30",
-          "type": "area",
-          "ex": "athleteInput30s"
+          "k": "logFields",
+          "type": "matrix",
+          "items": "logItems",
+          "opts": "logNeed"
+        },
+        {
+          "k": "logTime",
+          "type": "seg"
         },
         {
           "k": "when",
           "type": "chips"
         },
         {
-          "k": "device",
-          "type": "chips"
+          "k": "idealLog",
+          "type": "area",
+          "ex": "athleteInput30s"
         },
         {
           "k": "coachEnters",
-          "type": "area"
+          "type": "chips"
+        },
+        {
+          "k": "notFilled",
+          "type": "chips"
+        },
+        {
+          "k": "motivate",
+          "type": "chips"
         },
         {
           "k": "never",
           "type": "area",
           "ex": "comment"
-        },
-        {
-          "k": "motivate",
-          "type": "chips"
         }
       ]
     },
     {
-      "id": "report",
+      "id": "state",
       "fields": [
         {
-          "k": "report",
+          "k": "stateFields",
+          "type": "matrix",
+          "items": "stateItems",
+          "opts": "stateNeed"
+        },
+        {
+          "k": "scale",
+          "type": "seg"
+        },
+        {
+          "k": "painInfo",
           "type": "chips"
         },
         {
-          "k": "reportText",
+          "k": "onBad",
+          "type": "chips"
+        },
+        {
+          "k": "hidden",
+          "type": "area"
+        },
+        {
+          "k": "lateCase",
           "type": "area"
         }
       ]

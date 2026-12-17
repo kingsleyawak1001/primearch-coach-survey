@@ -181,9 +181,22 @@
     return `<div class="r-tally">${rows.map(([v, k]) => `<span class="r-tv"><span>${esc(tl(ns, v))}</span><b>${k} из ${list.length}</b></span>`).join("")}</div>`;
   }
 
+  function matrix(list, f) {
+    const opts = C.ca[f.opts];
+    const rows = C.ca[f.items].map((it) => {
+      const c = {}; let n = 0;
+      list.forEach((d) => { const v = ((d.coachAthlete || {})[f.k] || {})[it]; if (v) { c[v] = (c[v] || 0) + 1; n++; } });
+      return { it, c, n, score: opts.reduce((s, o, i) => s + (c[o] || 0) * (opts.length - i), 0) };
+    }).sort((a, b) => b.score - a.score);
+    return `<div class="r-scroll"><table class="r-table"><tr><th></th>${opts.map((o) => `<th class="r-num">${esc(t("enums.ca." + f.opts + "." + o))}</th>`).join("")}</tr>
+      ${rows.map((r) => `<tr><td>${esc(t("enums.ca." + f.items + "." + r.it))}</td>${opts.map((o) => `<td class="r-num">${r.c[o] ? `<b>${r.c[o]}</b>` : "·"}</td>`).join("")}</tr>`).join("")}
+    </table></div><p class="hint">Числа — сколько тренеров выбрали вариант. Сверху — то, что чаще нужно.</p>`;
+  }
+
   function coachAthlete(list) {
     return C.caBlocks.map((b, i) => sec("3." + (i + 1) + " " + t("coachAthlete.g." + b.id), b.fields.map((f) => {
       const label = t("coachAthlete.f." + f.k);
+      if (f.type === "matrix") return `<div class="r-q"><h4>${esc(label)}</h4>${matrix(list, f)}</div>`;
       if (f.type === "chips" || f.type === "seg") return `<div class="r-q"><h4>${esc(label)}</h4>${tally(list, f)}</div>`;
       return texts(list, [[label, (d) => d.coachAthlete && d.coachAthlete[f.k]]]);
     }).join(""))).join("");
