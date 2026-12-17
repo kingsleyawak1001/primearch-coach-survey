@@ -1,17 +1,4 @@
 {
-  "qualities": [
-    "max_strength",
-    "power",
-    "speed",
-    "strength_endurance",
-    "anaerobic_endurance",
-    "aerobic_endurance",
-    "mobility",
-    "balance",
-    "grip",
-    "skill",
-    "body_composition"
-  ],
   "recordTypes": {
     "reps": {
       "units": {
@@ -168,13 +155,6 @@
     "memory",
     "none"
   ],
-  "techHow": [
-    "eye",
-    "video",
-    "counter",
-    "partner",
-    "none"
-  ],
   "priority": [
     "key",
     "support",
@@ -196,87 +176,6 @@
     "pain",
     "video",
     "note"
-  ],
-  "importance": [
-    "must",
-    "nice",
-    "no"
-  ],
-  "trackFreq": [
-    "session",
-    "day",
-    "week",
-    "month",
-    "start"
-  ],
-  "trackWho": [
-    "athlete",
-    "coach",
-    "auto"
-  ],
-  "track": [
-    {
-      "id": "session",
-      "items": [
-        "duration",
-        "session_rpe",
-        "session_type",
-        "attendance",
-        "plan_done"
-      ]
-    },
-    {
-      "id": "volume",
-      "items": [
-        "sets_reps",
-        "weights",
-        "distance",
-        "work_time",
-        "rounds",
-        "hr",
-        "speed"
-      ]
-    },
-    {
-      "id": "body",
-      "items": [
-        "body_weight",
-        "weight_cut",
-        "measurements",
-        "growth",
-        "nutrition",
-        "hydration"
-      ]
-    },
-    {
-      "id": "wellbeing",
-      "items": [
-        "sleep",
-        "fatigue",
-        "soreness",
-        "pain",
-        "mood",
-        "resting_hr",
-        "cycle",
-        "missed"
-      ]
-    },
-    {
-      "id": "tech",
-      "items": [
-        "tech_video",
-        "tech_rating"
-      ]
-    },
-    {
-      "id": "comp",
-      "items": [
-        "comp_results",
-        "comp_review",
-        "phase",
-        "next_start"
-      ]
-    }
   ],
   "ca": {
     "when": [
@@ -345,6 +244,319 @@
       "after_session",
       "weekly",
       "before_start"
+    ],
+    "planWho": [
+      "coach_each",
+      "coach_group",
+      "template",
+      "athlete",
+      "none"
+    ],
+    "horizon": [
+      "session",
+      "week",
+      "month",
+      "cycle"
+    ],
+    "athleteChange": [
+      "weights",
+      "order",
+      "skip",
+      "replace",
+      "nothing"
+    ],
+    "device": [
+      "phone",
+      "watch",
+      "paper",
+      "tells_coach",
+      "coach_phone"
+    ],
+    "motivate": [
+      "reminder",
+      "coach_sees",
+      "progress",
+      "records",
+      "ranking",
+      "required",
+      "nothing"
+    ],
+    "report": [
+      "pain",
+      "sleep",
+      "illness",
+      "fatigue",
+      "weight",
+      "missed_reason",
+      "stress",
+      "cycle",
+      "nutrition"
+    ],
+    "coachDevice": [
+      "phone",
+      "computer"
+    ],
+    "coachTime": [
+      "m5",
+      "m15",
+      "m30",
+      "more"
+    ],
+    "alertsHow": [
+      "push",
+      "messenger",
+      "daily",
+      "weekly",
+      "none"
+    ],
+    "feedbackWhen": [
+      "now",
+      "day",
+      "week",
+      "rarely"
+    ],
+    "peers": [
+      "all",
+      "tests",
+      "none"
+    ],
+    "access": [
+      "second_coach",
+      "physio",
+      "parents",
+      "nutritionist",
+      "club",
+      "nobody"
     ]
-  }
+  },
+  "caBlocks": [
+    {
+      "id": "athletes",
+      "fields": [
+        {
+          "k": "levels",
+          "type": "chips",
+          "list": "athleteLevels",
+          "ns": "enums.level"
+        },
+        {
+          "k": "format",
+          "type": "chips",
+          "list": "formats",
+          "ns": "enums.format"
+        },
+        {
+          "k": "count",
+          "type": "text"
+        },
+        {
+          "k": "groupSize",
+          "type": "text"
+        },
+        {
+          "k": "perWeek",
+          "type": "text"
+        },
+        {
+          "k": "age",
+          "type": "text"
+        },
+        {
+          "k": "current",
+          "type": "chips",
+          "list": "tracking",
+          "ns": "enums.tracking"
+        },
+        {
+          "k": "currentOther",
+          "type": "text"
+        },
+        {
+          "k": "currentPain",
+          "type": "area"
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "fields": [
+        {
+          "k": "planWho",
+          "type": "chips"
+        },
+        {
+          "k": "horizon",
+          "type": "chips"
+        },
+        {
+          "k": "plan",
+          "type": "chips"
+        },
+        {
+          "k": "athleteChange",
+          "type": "chips"
+        },
+        {
+          "k": "planText",
+          "type": "area"
+        }
+      ]
+    },
+    {
+      "id": "input",
+      "fields": [
+        {
+          "k": "input30",
+          "type": "area",
+          "ex": "athleteInput30s"
+        },
+        {
+          "k": "when",
+          "type": "chips"
+        },
+        {
+          "k": "device",
+          "type": "chips"
+        },
+        {
+          "k": "coachEnters",
+          "type": "area"
+        },
+        {
+          "k": "never",
+          "type": "area",
+          "ex": "comment"
+        },
+        {
+          "k": "motivate",
+          "type": "chips"
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "fields": [
+        {
+          "k": "report",
+          "type": "chips"
+        },
+        {
+          "k": "reportText",
+          "type": "area"
+        }
+      ]
+    },
+    {
+      "id": "coach",
+      "fields": [
+        {
+          "k": "coachSees",
+          "type": "chips"
+        },
+        {
+          "k": "coachSeesText",
+          "type": "area",
+          "ex": "coachViewAthlete"
+        },
+        {
+          "k": "groupSees",
+          "type": "chips"
+        },
+        {
+          "k": "groupSeesText",
+          "type": "area",
+          "ex": "coachViewGroup"
+        },
+        {
+          "k": "review",
+          "type": "chips"
+        },
+        {
+          "k": "coachDevice",
+          "type": "chips"
+        },
+        {
+          "k": "coachTime",
+          "type": "seg"
+        }
+      ]
+    },
+    {
+      "id": "alerts",
+      "fields": [
+        {
+          "k": "alerts",
+          "type": "chips"
+        },
+        {
+          "k": "alertsText",
+          "type": "area"
+        },
+        {
+          "k": "alertsHow",
+          "type": "chips"
+        }
+      ]
+    },
+    {
+      "id": "feedback",
+      "fields": [
+        {
+          "k": "feedback",
+          "type": "chips"
+        },
+        {
+          "k": "feedbackWhen",
+          "type": "seg"
+        },
+        {
+          "k": "feedbackText",
+          "type": "area"
+        }
+      ]
+    },
+    {
+      "id": "athlete",
+      "fields": [
+        {
+          "k": "athleteSees",
+          "type": "chips"
+        },
+        {
+          "k": "peers",
+          "type": "seg"
+        },
+        {
+          "k": "coachOnly",
+          "type": "area"
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "fields": [
+        {
+          "k": "access",
+          "type": "chips"
+        },
+        {
+          "k": "accessText",
+          "type": "area"
+        }
+      ]
+    },
+    {
+      "id": "main",
+      "fields": [
+        {
+          "k": "mainProblem",
+          "type": "area"
+        },
+        {
+          "k": "more",
+          "type": "area"
+        }
+      ]
+    }
+  ]
 }

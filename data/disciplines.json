@@ -1,9 +1,42 @@
 {
   "groups": [
-    { "title": { "ru": "Единоборства" }, "items": ["boxing", "wrestling", "taekwondo"] },
-    { "title": { "ru": "Вода" }, "items": ["swimming", "water-polo"] },
-    { "title": { "ru": "Сила" }, "items": ["weightlifting", "powerlifting"] },
-    { "title": { "ru": "Практики движения" }, "items": ["pilates", "stretching"] }
+    {
+      "title": {
+        "ru": "Единоборства"
+      },
+      "items": [
+        "boxing",
+        "wrestling",
+        "taekwondo"
+      ]
+    },
+    {
+      "title": {
+        "ru": "Вода"
+      },
+      "items": [
+        "swimming",
+        "water-polo"
+      ]
+    },
+    {
+      "title": {
+        "ru": "Сила"
+      },
+      "items": [
+        "weightlifting",
+        "powerlifting"
+      ]
+    },
+    {
+      "title": {
+        "ru": "Практики движения"
+      },
+      "items": [
+        "pilates",
+        "stretching"
+      ]
+    }
   ],
   "other": "other",
   "exampleSource": "boxing"

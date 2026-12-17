@@ -5,7 +5,7 @@
  * Листы создаются сами:
  *   responses — одна строка на отправку (полный JSON в последних столбцах);
  *   exercises — одна строка на упражнение, чтобы удобно читать глазами и фильтровать;
- *   tracking  — одна строка на показатель «Что учитывать», который тренер оценил.
+ *   coach     — одна строка на ответ в разделе «Тренер и атлет» (вопрос → ответ).
  *
  * Выгрузка всех ответов в JSON:  <URL веб-приложения>?key=<EXPORT_KEY>
  *   &latest=1  — только последняя версия каждого ответа
@@ -21,23 +21,21 @@ const SHEET_ID = "";
 
 const RESP_SHEET = "responses";
 const EX_SHEET = "exercises";
-const TR_SHEET = "tracking";
+const CA_SHEET = "coach";
 const CHUNK = 45000; // в ячейке Google Sheets максимум 50 000 символов
 const MAX_BODY = 300000;
 
 const RESP_HEADERS = [
   "receivedAt", "submittedAt", "responseId", "version", "discipline", "disciplineName",
   "name", "instagram", "athleteLevels", "athletesCount", "kept", "edited", "removed", "added",
-  "trackMust", "trackNice", "trackTop", "json", "json_2", "json_3", "json_4", "json_5", "json_6"
+  "mainProblem", "athleteInput30s", "alerts", "json", "json_2", "json_3", "json_4", "json_5", "json_6"
 ];
 const EX_HEADERS = [
   "receivedAt", "responseId", "version", "discipline", "coach", "exerciseId", "status", "reviewed", "name",
   "priority", "frequency", "record", "units", "extras", "kind", "better", "resultMetric", "loadMetric",
   "testProtocol", "testEveryWeeks", "loadCorridor", "overloadSign", "enteredBy", "levels", "bilateral", "comment"
 ];
-const TR_HEADERS = [
-  "receivedAt", "responseId", "version", "discipline", "coach", "group", "item", "importance", "freq", "who", "note"
-];
+const CA_HEADERS = ["receivedAt", "responseId", "version", "discipline", "coach", "question", "answer"];
 
 function doPost(e) {
   try {
@@ -59,16 +57,14 @@ function doPost(e) {
 
     const c = d.coach || {};
     const ca = d.coachAthlete || {};
-    const tr = d.tracking || {};
-    const trAll = (tr.items || []).concat((tr.custom || []).map((x) => Object.assign({ group: "custom", label: x.name }, x)));
     const who = [c.name, c.instagram ? "@" + c.instagram : ""].filter(Boolean).join(" ");
     const count = (s) => d.exercises.filter((x) => x.status === s).length;
-    const imp = (v) => trAll.filter((x) => x.importance === v).map((x) => x.label).join(", ");
+    const list = (v) => (Array.isArray(v) ? v.join(", ") : v || "");
     const row = [
       now, d.submittedAt || "", d.responseId, d.version || 1, d.discipline, d.disciplineName || "",
-      c.name || "", c.instagram ? "@" + c.instagram : "", (ca.athleteLevels || []).join(", "), ca.athletesCount || "",
+      c.name || "", c.instagram ? "@" + c.instagram : "", list(ca.levels), ca.count || "",
       count("kept"), count("edited"), count("removed"), count("added"),
-      imp("must"), imp("nice"), tr.top || ""
+      ca.mainProblem || "", ca.input30 || "", list(ca.alerts)
     ].map(safe_).concat(parts);
 
     const exRows = d.exercises.map((x) => [
@@ -79,8 +75,8 @@ function doPost(e) {
       x.loadCorridor, x.overloadSign, x.enteredBy, (x.levels || []).join(", "), !!x.bilateral, x.comment
     ].map(safe_));
 
-    const trRows = trAll.filter((x) => x.importance).map((x) => [
-      now, d.responseId, d.version || 1, d.discipline, who, x.group, x.label, x.importance, x.freq || "", x.who || "", x.note || ""
+    const caRows = Object.keys(ca).filter((k) => list(ca[k]) !== "").map((k) => [
+      now, d.responseId, d.version || 1, d.discipline, who, k, list(ca[k])
     ].map(safe_));
 
     const lock = LockService.getScriptLock();
@@ -91,9 +87,9 @@ function doPost(e) {
         const sh = sheet_(EX_SHEET, EX_HEADERS);
         sh.getRange(sh.getLastRow() + 1, 1, exRows.length, EX_HEADERS.length).setValues(exRows);
       }
-      if (trRows.length) {
-        const st = sheet_(TR_SHEET, TR_HEADERS);
-        st.getRange(st.getLastRow() + 1, 1, trRows.length, TR_HEADERS.length).setValues(trRows);
+      if (caRows.length) {
+        const sc = sheet_(CA_SHEET, CA_HEADERS);
+        sc.getRange(sc.getLastRow() + 1, 1, caRows.length, CA_HEADERS.length).setValues(caRows);
       }
     } finally {
       lock.releaseLock();
@@ -172,7 +168,7 @@ function out_(obj) {
 function setup() {
   sheet_(RESP_SHEET, RESP_HEADERS);
   sheet_(EX_SHEET, EX_HEADERS);
-  sheet_(TR_SHEET, TR_HEADERS);
+  sheet_(CA_SHEET, CA_HEADERS);
   const props = PropertiesService.getScriptProperties();
   if (!props.getProperty("EXPORT_KEY")) {
     props.setProperty("EXPORT_KEY", Utilities.getUuid().replace(/-/g, "") + Utilities.getUuid().replace(/-/g, ""));
