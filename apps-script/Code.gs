@@ -4,7 +4,8 @@
  *
  * Листы создаются сами:
  *   responses — одна строка на отправку (полный JSON в последних столбцах);
- *   exercises — одна строка на упражнение, чтобы удобно читать глазами и фильтровать.
+ *   exercises — одна строка на упражнение, чтобы удобно читать глазами и фильтровать;
+ *   tracking  — одна строка на показатель «Что учитывать», который тренер оценил.
  *
  * Выгрузка всех ответов в JSON:  <URL веб-приложения>?key=<EXPORT_KEY>
  *   &latest=1  — только последняя версия каждого ответа
@@ -20,18 +21,22 @@ const SHEET_ID = "";
 
 const RESP_SHEET = "responses";
 const EX_SHEET = "exercises";
+const TR_SHEET = "tracking";
 const CHUNK = 45000; // в ячейке Google Sheets максимум 50 000 символов
 const MAX_BODY = 300000;
 
 const RESP_HEADERS = [
   "receivedAt", "submittedAt", "responseId", "version", "discipline", "disciplineName",
-  "name", "contact", "style", "athleteLevels", "athleteAge", "format", "currentTracking",
-  "kept", "edited", "removed", "added", "json", "json_2", "json_3", "json_4", "json_5", "json_6"
+  "name", "instagram", "athleteLevels", "athletesCount", "kept", "edited", "removed", "added",
+  "trackMust", "trackNice", "trackTop", "json", "json_2", "json_3", "json_4", "json_5", "json_6"
 ];
 const EX_HEADERS = [
-  "receivedAt", "responseId", "version", "discipline", "exerciseId", "status", "reviewed", "name",
-  "record", "units", "kind", "better", "resultMetric", "loadMetric", "testProtocol", "testEveryWeeks",
-  "loadCorridor", "overloadSign", "enteredBy", "bilateral", "comment"
+  "receivedAt", "responseId", "version", "discipline", "coach", "exerciseId", "status", "reviewed", "name",
+  "priority", "frequency", "record", "units", "extras", "kind", "better", "resultMetric", "loadMetric",
+  "testProtocol", "testEveryWeeks", "loadCorridor", "overloadSign", "enteredBy", "levels", "bilateral", "comment"
+];
+const TR_HEADERS = [
+  "receivedAt", "responseId", "version", "discipline", "coach", "group", "item", "importance", "freq", "who", "note"
 ];
 
 function doPost(e) {
@@ -40,7 +45,7 @@ function doPost(e) {
     if (!body || body.length > MAX_BODY) return out_({ ok: false, error: "bad_size" });
     const d = JSON.parse(body);
     if (d._hp) return out_({ ok: true }); // бот заполнил скрытое поле — молча игнорируем
-    if (d.schemaVersion !== 1 || !d.discipline || !d.responseId || !Array.isArray(d.exercises)) {
+    if (d.schemaVersion !== 2 || !d.discipline || !d.responseId || !Array.isArray(d.exercises)) {
       return out_({ ok: false, error: "bad_payload" });
     }
     if (d.consent !== true) return out_({ ok: false, error: "no_consent" });
@@ -53,19 +58,29 @@ function doPost(e) {
     while (parts.length < 6) parts.push("");
 
     const c = d.coach || {};
+    const ca = d.coachAthlete || {};
+    const tr = d.tracking || {};
+    const trAll = (tr.items || []).concat((tr.custom || []).map((x) => Object.assign({ group: "custom", label: x.name }, x)));
+    const who = [c.name, c.instagram ? "@" + c.instagram : ""].filter(Boolean).join(" ");
     const count = (s) => d.exercises.filter((x) => x.status === s).length;
+    const imp = (v) => trAll.filter((x) => x.importance === v).map((x) => x.label).join(", ");
     const row = [
       now, d.submittedAt || "", d.responseId, d.version || 1, d.discipline, d.disciplineName || "",
-      c.name || "", c.contact || "", c.style || "", (c.athleteLevels || []).join(", "), c.athleteAge || "",
-      (c.format || []).join(", "), c.currentTracking || "",
-      count("kept"), count("edited"), count("removed"), count("added")
+      c.name || "", c.instagram ? "@" + c.instagram : "", (ca.athleteLevels || []).join(", "), ca.athletesCount || "",
+      count("kept"), count("edited"), count("removed"), count("added"),
+      imp("must"), imp("nice"), tr.top || ""
     ].map(safe_).concat(parts);
 
     const exRows = d.exercises.map((x) => [
-      now, d.responseId, d.version || 1, d.discipline, x.id, x.status, x.reviewed, x.name,
-      x.record, JSON.stringify(x.units || {}), x.kind, x.better, x.resultMetric, x.loadMetric,
+      now, d.responseId, d.version || 1, d.discipline, who, x.id, x.status, x.reviewed, x.name,
+      x.priority || "", x.frequency || "", x.record, JSON.stringify(x.units || {}), (x.extras || []).join(", "),
+      x.kind, x.better, x.resultMetric, x.loadMetric,
       x.test ? x.test.protocol : "", x.test ? x.test.everyWeeks : "",
-      x.loadCorridor, x.overloadSign, x.enteredBy, !!x.bilateral, x.comment
+      x.loadCorridor, x.overloadSign, x.enteredBy, (x.levels || []).join(", "), !!x.bilateral, x.comment
+    ].map(safe_));
+
+    const trRows = trAll.filter((x) => x.importance).map((x) => [
+      now, d.responseId, d.version || 1, d.discipline, who, x.group, x.label, x.importance, x.freq || "", x.who || "", x.note || ""
     ].map(safe_));
 
     const lock = LockService.getScriptLock();
@@ -75,6 +90,10 @@ function doPost(e) {
       if (exRows.length) {
         const sh = sheet_(EX_SHEET, EX_HEADERS);
         sh.getRange(sh.getLastRow() + 1, 1, exRows.length, EX_HEADERS.length).setValues(exRows);
+      }
+      if (trRows.length) {
+        const st = sheet_(TR_SHEET, TR_HEADERS);
+        st.getRange(st.getLastRow() + 1, 1, trRows.length, TR_HEADERS.length).setValues(trRows);
       }
     } finally {
       lock.releaseLock();
@@ -112,7 +131,7 @@ function notify_(d, count) {
   if (!to) return;
   try {
     const c = d.coach || {};
-    const who = [c.name, c.contact].filter(Boolean).join(", ") || "без имени";
+    const who = [c.name, c.instagram ? "instagram.com/" + c.instagram : ""].filter(Boolean).join(", ") || "без имени";
     MailApp.sendEmail(to,
       "Опрос тренеров: новый ответ — " + (d.disciplineName || d.discipline) + " (v" + (d.version || 1) + ")",
       "Тренер: " + who + "\nДисциплина: " + d.discipline + (d.disciplineName ? " / " + d.disciplineName : "") +
@@ -128,8 +147,11 @@ function ss_() {
 function sheet_(name, headers) {
   const ss = ss_();
   let sh = ss.getSheetByName(name);
-  if (!sh) {
-    sh = ss.insertSheet(name);
+  if (!sh) sh = ss.insertSheet(name);
+  // Заголовки пишем всегда, если они не совпадают: так лист обновляется вместе с форматом ответа.
+  const cur = sh.getLastColumn() ? sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0] : [];
+  if (cur.slice(0, headers.length).join("|") !== headers.join("|")) {
+    if (cur.length > headers.length) sh.getRange(1, headers.length + 1, 1, cur.length - headers.length).clearContent();
     sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight("bold");
     sh.setFrozenRows(1);
   }
@@ -150,6 +172,7 @@ function out_(obj) {
 function setup() {
   sheet_(RESP_SHEET, RESP_HEADERS);
   sheet_(EX_SHEET, EX_HEADERS);
+  sheet_(TR_SHEET, TR_HEADERS);
   const props = PropertiesService.getScriptProperties();
   if (!props.getProperty("EXPORT_KEY")) {
     props.setProperty("EXPORT_KEY", Utilities.getUuid().replace(/-/g, "") + Utilities.getUuid().replace(/-/g, ""));

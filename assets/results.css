@@ -29,3 +29,13 @@
 .r-ans .who { display: block; color: var(--muted); font-size: 12px; margin-bottom: 2px; }
 .r-empty { color: var(--muted); font-size: 14px; }
 .r-scroll { overflow-x: auto; }
+.r-stack { display: flex; height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; min-width: 90px; }
+.r-stack i { display: block; height: 100%; }
+.r-stack .m { background: var(--accent); }
+.r-stack .n { background: color-mix(in srgb, var(--accent) 40%, transparent); }
+.r-mini { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.r-mini summary { cursor: pointer; color: var(--accent); }
+.r-mini div { margin: 3px 0; color: var(--ink); }
+.r-tally { display: grid; gap: 4px; }
+.r-tv { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; padding: 6px 10px; background: var(--bg); border-radius: 8px; }
+.r-tv b { white-space: nowrap; color: var(--accent); }

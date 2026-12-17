@@ -4,8 +4,8 @@
 
   const CFG = window.SURVEY_CONFIG || {};
   const LANG = new URLSearchParams(location.search).get("lang") || CFG.lang || "ru";
-  const SCHEMA_VERSION = 1;
-  const STORE_PREFIX = "coach-survey:v1:";
+  const SCHEMA_VERSION = 2;
+  const STORE_PREFIX = "coach-survey:v2:";
   const app = document.getElementById("app");
 
   let T = {}, C = null, D = null, EX = null, S = null;
@@ -121,27 +121,42 @@
       accepted: false,
       removed: false,
       added: false,
-      bilateral: !!def.bilateral
+      bilateral: !!def.bilateral,
+      priority: "",
+      frequency: "",
+      levels: [],
+      extras: []
     }, extra || {});
   }
 
+  function trackDefs() {
+    const groups = C.track.map((g) => ({ id: g.id, items: g.items.map((id) => ({ id, label: t("tracking.items." + id) })) }));
+    const techG = groups.find((g) => g.id === "tech");
+    (D.technicalActions || []).forEach((n, i) => techG.items.unshift({ id: "tech_" + i, label: L(n) }));
+    const sport = (D.trackExtra || []).map((n, i) => ({ id: "sport_" + i, label: L(n) }));
+    if (sport.length) groups.unshift({ id: "sport", items: sport });
+    return groups;
+  }
+  const blankTrack = () => ({ importance: "", freq: "", who: "", note: "" });
+
   function freshState() {
-    const q = {};
-    C.qualities.forEach((k) => (q[k] = null));
+    const items = {};
+    trackDefs().forEach((g) => g.items.forEach((it) => (items[it.id] = blankTrack())));
     return {
       responseId: uid(),
       discipline: D.id,
       disciplineName: "",
-      coach: { name: "", contact: "", style: "", athleteLevels: [], athleteAge: "", format: [], tracking: [], trackingOther: "" },
-      structure: "",
-      qualities: q,
-      qualitiesCustom: [],
+      coach: { name: "", instagram: "" },
       exercises: D.exercises.map((e) => exFromDef(e)),
-      technicalActions: (D.technicalActions || []).map((n) => ({ name: L(n), attemptsAndSuccess: false, how: "" })),
-      coachView: { athlete: "", group: "" },
-      athleteInput30s: "",
-      risks: "",
-      comment: "",
+      track: { items, custom: [], top: "", never: "", now: [], nowOther: "" },
+      ca: {
+        levels: [], age: "", format: [], count: "", perWeek: "",
+        input30: "", when: [],
+        coachSees: [], coachSeesText: "", groupSees: [], groupSeesText: "", review: [],
+        alerts: [], alertsText: "",
+        plan: [], feedback: [],
+        athleteSees: [], coachOnly: "", more: ""
+      },
       consent: false,
       website: "",
       submissions: []
@@ -154,7 +169,13 @@
       if (raw) {
         const s = JSON.parse(raw);
         if (s && s.responseId && Array.isArray(s.exercises)) {
-          S = Object.assign(freshState(), s);
+          const f = freshState();
+          S = Object.assign(f, s);
+          S.coach = Object.assign(f.coach, s.coach);
+          S.ca = Object.assign(f.ca, s.ca);
+          S.track = Object.assign(f.track, s.track);
+          S.track.items = Object.assign(f.track.items, s.track && s.track.items);
+          S.exercises = s.exercises.map((e) => Object.assign(exFromDef({ id: e.id, name: e.name, record: e.record }), e));
           return true;
         }
       }
@@ -201,7 +222,7 @@
   }
 
   // ---------- render: survey ----------
-  const SECTIONS = ["about", "structure", "qualities", "exercises", "tech", "coachAthlete", "risks", "comment"];
+  const SECTIONS = ["about", "exercises", "tracking", "coachAthlete"];
 
   function renderSurvey(restored) {
     const dname = L(D.name);
@@ -226,13 +247,9 @@
         </header>
         <form id="form" autocomplete="off" novalidate onsubmit="return false">
           ${secAbout()}
-          ${secText("structure", "structure", D.structureLabel ? L(D.structureLabel) : t("structure.label"), t("structure.note"), L(D.structureHint), EX.example && EX.example.structure, 5)}
-          ${secQualities()}
           ${secExercises()}
-          ${secTech()}
+          ${secTracking()}
           ${secCoachAthlete()}
-          ${secText("risks", "risks", t("risks.label"), t("risks.note"), "", EX.example && EX.example.risks, 4)}
-          ${secText("comment", "comment", t("comment.label"), "", "", EX.example && EX.example.comment, 4)}
           ${secSubmit()}
         </form>
       </div>
@@ -300,51 +317,25 @@
   }
 
   function secAbout() {
-    const nameField = D.askName ? field(t("about.disciplineName"), input("disciplineName", t("about.disciplineNamePh"))) : "";
+    const req = ` <span class="req">${esc(t("about.required"))}</span>`;
+    const rf = (label, inner, note, id) => `<label class="field" id="${id}"><span class="lbl">${esc(label)}${req}</span>${inner}${note ? `<span class="hint">${esc(note)}</span>` : ""}</label>`;
     return section("about", `
-      ${nameField}
-      ${field(t("about.style"), input("coach.style", L(D.styleHint)))}
-      <div class="field"><span class="lbl">${esc(t("about.levels"))}</span>${chips("coach.athleteLevels", C.athleteLevels, "enums.level")}</div>
-      ${field(t("about.age"), input("coach.athleteAge", t("about.agePh")))}
-      <div class="field"><span class="lbl">${esc(t("about.format"))}</span>${chips("coach.format", C.formats, "enums.format")}</div>
-      <div class="field"><span class="lbl">${esc(t("about.tracking"))}</span>${chips("coach.tracking", C.tracking, "enums.tracking")}
-        ${input("coach.trackingOther", t("about.trackingOther"))}</div>
-      <fieldset class="optional">
-        <legend>${esc(t("about.optionalTitle"))}</legend>
-        <p class="hint">${esc(t("about.optionalNote"))}</p>
-        ${field(t("about.name"), input("coach.name"))}
-        ${field(t("about.contact"), input("coach.contact"))}
-      </fieldset>`);
+      <p class="hint">${esc(t("about.note"))}</p>
+      ${D.askName ? rf(t("about.disciplineName"), input("disciplineName", t("about.disciplineNamePh")), "", "f-disc") : ""}
+      ${rf(t("about.name"), `<input type="text" data-bind="coach.name" value="${esc(S.coach.name)}" placeholder="${esc(t("about.namePh"))}" autocomplete="name">`, "", "f-name")}
+      ${rf(t("about.instagram"), `<span class="at-input"><span aria-hidden="true">@</span><input type="text" data-bind="coach.instagram" value="${esc(S.coach.instagram)}" placeholder="${esc(t("about.instagramPh"))}" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url"></span>`, t("about.instagramNote"), "f-ig")}`);
   }
-
-  function secText(id, bind, label, note, ph, example, rows) {
-    return section(id, `${field(label, textarea(bind, ph, rows), note)}${exampleBox(example)}`);
-  }
-
-  function secQualities() {
-    const ex = EX.example && EX.example.qualities;
-    const exText = ex ? C.qualities.map((k) => `${t("enums.quality." + k)} — ${ex[k]}`).join("; ") : "";
-    return section("qualities", `
-      <p class="hint">${esc(t("qualities.note"))}</p>
-      <div class="qlist">
-        ${C.qualities.map((k) => `<div class="qrow"><span class="qname">${esc(t("enums.quality." + k))}</span>${seg("qualities." + k, [0, 1, 2, 3], String, { num: true, small: true })}</div>`).join("")}
-      </div>
-      <div id="qcustom">${qCustomRows()}</div>
-      <button type="button" class="btn-link" data-act="add-q">${esc(t("qualities.add"))}</button>
-      ${exampleBox(exText)}`);
-  }
-  function qCustomRows() {
-    return S.qualitiesCustom.map((q, i) => `
-      <div class="qrow qrow-custom">
-        <input type="text" data-bind="qualitiesCustom.${i}.name" value="${esc(q.name)}" placeholder="${esc(t("qualities.customPh"))}">
-        ${seg("qualitiesCustom." + i + ".score", [0, 1, 2, 3], String, { num: true, small: true })}
-        <button type="button" class="btn-x" data-act="del-q" data-i="${i}" aria-label="${esc(t("qualities.remove"))}">✕</button>
-      </div>`).join("");
+  function igHandle(v) {
+    let h = String(v || "").trim();
+    const m = /instagram\.com\/([^/?#\s]+)/i.exec(h);
+    if (m) h = m[1];
+    return h.replace(/^@+/, "").replace(/\s+/g, "");
   }
 
   function secExercises() {
     return section("exercises", `
       <p class="hint">${esc(t("exercises.note"))}</p>
+      <p class="prog" id="ex-prog">${exProgress()}</p>
       <div id="exlist">${exList()}</div>
       <div id="exsuggest">${exSuggest()}</div>
       <div class="addbox">
@@ -354,6 +345,13 @@
           <button type="button" class="btn" data-act="add-ex">${esc(t("exercises.addBtn"))}</button>
         </div>
       </div>`);
+  }
+  function exProgress() {
+    const live = S.exercises.filter((e) => !e.removed);
+    const n = S.exercises.filter((e) => exStatus(e) !== "pending").length;
+    const m = S.exercises.length;
+    const pct = m ? Math.round((n / m) * 100) : 0;
+    return `<span class="bar"><i style="width:${pct}%"></i></span><span>${esc(n === m && m ? t("exercises.progressDone") : t("exercises.progress", { n, m }))}</span>` + (live.length ? "" : "");
   }
   function exList() {
     return S.exercises.map((ex, i) => exCard(ex, i)).join("");
@@ -373,6 +371,8 @@
     if (ex.bilateral) parts.push(t("exercises.sumBilateral"));
     if (ex.isTest) parts.push(ex.everyWeeks ? t("exercises.sumTest", { n: ex.everyWeeks }) : t("exercises.sumTestPlain"));
     parts.push(t("enums.enteredBy." + ex.enteredBy));
+    if (ex.priority) parts.unshift(t("exercises.sumPriority." + ex.priority));
+    if (ex.frequency) parts.push(t("enums.frequency." + ex.frequency).toLowerCase());
     return parts.join(" · ");
   }
   function exMetrics(ex) {
@@ -404,21 +404,30 @@
       <div class="exc-metrics">${exMetrics(ex)}</div>
       ${open ? `<div class="editor">
         ${field(t("exercises.f.name"), input(p + "name"))}
+        <h5 class="ed-h">${esc(t("exercises.groups.how"))}</h5>
         ${field(t("exercises.f.record"), select(p + "record", Object.keys(C.recordTypes), (r) => t("enums.record." + r), " data-rerender"))}
         ${unitFields ? `<div class="grid2">${unitFields}</div>` : ""}
+        <label class="check"><input type="checkbox" data-bind="${p}bilateral"${ex.bilateral ? " checked" : ""}><span>${esc(t("exercises.f.bilateral"))}</span></label>
+        <div class="field"><span class="lbl">${esc(t("exercises.f.extras"))}</span>${chips(p + "extras", C.extras, "enums.extras")}<span class="hint">${esc(t("exercises.f.extrasNote"))}</span></div>
+        <h5 class="ed-h">${esc(t("exercises.groups.what"))}</h5>
+        <div class="field"><span class="lbl">${esc(t("exercises.f.priority"))}</span>${seg(p + "priority", C.priority, (v) => t("enums.priority." + v))}</div>
         <div class="field"><span class="lbl">${esc(t("exercises.f.kind"))}</span>${seg(p + "kind", C.kinds, (v) => t("enums.kind." + v))}</div>
         <div class="field"><span class="lbl">${esc(t("exercises.f.better"))}</span>${seg(p + "better", C.better, (v) => t("enums.better." + v))}</div>
         ${field(t("exercises.f.resultMetric"), input(p + "resultMetric", t("exercises.f.resultMetricPh")))}
         ${field(t("exercises.f.loadMetric"), input(p + "loadMetric", t("exercises.f.loadMetricPh")))}
-        <label class="check"><input type="checkbox" data-bind="${p}bilateral"${ex.bilateral ? " checked" : ""}><span>${esc(t("exercises.f.bilateral"))}</span></label>
+        <h5 class="ed-h">${esc(t("exercises.groups.test"))}</h5>
         <label class="check"><input type="checkbox" data-bind="${p}isTest" data-rerender${ex.isTest ? " checked" : ""}><span>${esc(t("exercises.f.isTest"))}</span></label>
         ${ex.isTest ? `<div class="sub">
           ${field(t("exercises.f.protocol"), textarea(p + "protocol", t("exercises.f.protocolPh"), 2))}
           ${field(t("exercises.f.everyWeeks"), input(p + "everyWeeks", "4", "number"))}
         </div>` : ""}
+        <h5 class="ed-h">${esc(t("exercises.groups.load"))}</h5>
         ${field(t("exercises.f.loadCorridor"), input(p + "loadCorridor", t("exercises.f.loadCorridorPh")))}
         ${field(t("exercises.f.overloadSign"), input(p + "overloadSign", t("exercises.f.overloadSignPh")))}
+        <h5 class="ed-h">${esc(t("exercises.groups.who"))}</h5>
+        ${field(t("exercises.f.frequency"), select(p + "frequency", [""].concat(C.frequency), (v) => (v ? t("enums.frequency." + v) : "—")))}
         <div class="field"><span class="lbl">${esc(t("exercises.f.enteredBy"))}</span>${seg(p + "enteredBy", C.enteredBy, (v) => t("enums.enteredBy." + v))}</div>
+        <div class="field"><span class="lbl">${esc(t("exercises.f.levels"))}</span>${chips(p + "levels", C.athleteLevels, "enums.level")}<span class="hint">${esc(t("exercises.f.levelsNote"))}</span></div>
         ${field(t("exercises.f.comment"), textarea(p + "comment", "", 2))}
         ${def && def.example ? exampleBox(def.example, t("example")) : ""}
       </div>` : ""}
@@ -434,31 +443,97 @@
     </article>`;
   }
 
-  function secTech() {
-    return section("tech", `
-      <p class="hint">${esc(D.techNote ? L(D.techNote) : t("tech.note"))}</p>
-      <div id="techlist">${techRows()}</div>
-      <button type="button" class="btn-link" data-act="add-tech">${esc(t("tech.add"))}</button>
-      ${exampleBox(EX.example && EX.example.technicalActions)}`);
+  // ---------- tracking ----------
+  function secTracking() {
+    const e = EX.example || {};
+    return section("tracking", `
+      <p class="hint">${esc(t("tracking.note"))}</p>
+      <p class="hint">${esc(t("tracking.legend"))}</p>
+      <p class="prog" id="trk-prog">${trkProgress()}</p>
+      ${trackDefs().map((g) => `<div class="trk-group"><h4 class="trk-gh">${esc(t("tracking.groups." + g.id))}</h4>
+        ${g.items.map((it) => `<div class="trk" data-tid="${it.id}">${trkItem(it.id, it.label)}</div>`).join("")}</div>`).join("")}
+      <div class="trk-group"><h4 class="trk-gh">${esc(t("tracking.groups.custom"))}</h4>
+        <div id="trk-custom">${trkCustom()}</div>
+        <div class="addbox"><span class="lbl">${esc(t("tracking.addTitle"))}</span>
+          <div class="addrow"><input type="text" id="new-trk" placeholder="${esc(t("tracking.addPh"))}">
+          <button type="button" class="btn" data-act="add-trk">${esc(t("tracking.addBtn"))}</button></div></div>
+      </div>
+      <div class="gap"></div>
+      ${field(t("tracking.top"), textarea("track.top", "", 3))}${exampleBox(e.trackTop)}
+      ${field(t("tracking.never"), textarea("track.never", "", 3))}${exampleBox(e.comment)}
+      <div class="field"><span class="lbl">${esc(t("tracking.now"))}</span>${chips("track.now", C.tracking, "enums.tracking")}
+        ${input("track.nowOther", t("tracking.nowOther"))}</div>`);
   }
-  function techRows() {
-    return S.technicalActions.map((a, i) => `
-      <div class="tech">
-        <div class="tech-top">
-          <input type="text" data-bind="technicalActions.${i}.name" value="${esc(a.name)}" placeholder="${esc(t("tech.name"))}">
-          <button type="button" class="btn-x" data-act="del-tech" data-i="${i}" aria-label="${esc(t("tech.remove"))}">✕</button>
-        </div>
-        <label class="check"><input type="checkbox" data-bind="technicalActions.${i}.attemptsAndSuccess"${a.attemptsAndSuccess ? " checked" : ""}><span>${esc(t("tech.attempts"))}</span></label>
-        <div class="field"><span class="lbl">${esc(t("tech.how"))}</span>${seg("technicalActions." + i + ".how", C.techHow, (v) => t("enums.techHow." + v), { small: true })}</div>
-      </div>`).join("");
+  function trkFields(base, cur) {
+    if (cur.importance !== "must" && cur.importance !== "nice") return "";
+    return `<div class="trk-sub">
+      <div class="grid2">
+        ${field(t("tracking.freq"), select(base + "freq", [""].concat(C.trackFreq), (v) => (v ? t("enums.trackFreq." + v) : "—")))}
+        ${field(t("tracking.who"), select(base + "who", [""].concat(C.trackWho), (v) => (v ? t("enums.trackWho." + v) : "—")))}
+      </div>
+      <input type="text" data-bind="${base}note" value="${esc(cur.note)}" placeholder="${esc(t("tracking.notePh"))}">
+    </div>`;
+  }
+  function trkItem(id, label) {
+    const base = "track.items." + id + ".";
+    const cur = S.track.items[id] || (S.track.items[id] = blankTrack());
+    return `<div class="trk-name">${esc(label)}</div>
+      ${seg(base + "importance", C.importance, (v) => t("enums.importance." + v), { small: true, rerender: true })}
+      ${trkFields(base, cur)}`;
+  }
+  function trkCustom() {
+    return S.track.custom.map((c, i) => {
+      const base = "track.custom." + i + ".";
+      return `<div class="trk trk-own" data-cid="${i}">
+        <div class="tech-top"><input type="text" data-bind="${base}name" value="${esc(c.name)}" placeholder="${esc(t("tracking.addPh"))}">
+        <button type="button" class="btn-x" data-act="del-trk" data-i="${i}" aria-label="${esc(t("tracking.remove"))}">✕</button></div>
+        ${seg(base + "importance", C.importance, (v) => t("enums.importance." + v), { small: true, rerender: true })}
+        ${trkFields(base, c)}</div>`;
+    }).join("");
+  }
+  function trkCounts() {
+    const ids = trackDefs().flatMap((g) => g.items.map((i) => i.id));
+    return { n: ids.filter((id) => S.track.items[id] && S.track.items[id].importance).length, m: ids.length };
+  }
+  function trkProgress() {
+    const { n, m } = trkCounts();
+    return `<span class="bar"><i style="width:${m ? Math.round((n / m) * 100) : 0}%"></i></span><span>${esc(t("tracking.progress", { n, m }))}</span>`;
   }
 
+  // ---------- coach & athlete ----------
   function secCoachAthlete() {
     const e = EX.example || {};
+    const ch = (k) => `<div class="field"><span class="lbl">${esc(t("coachAthlete." + k))}</span>${chips("ca." + k, C.ca[k], "enums.ca." + k)}</div>`;
+    const h = (k) => `<h5 class="ed-h ca-h">${esc(t("coachAthlete.g." + k))}</h5>`;
     return section("coachAthlete", `
-      ${field(t("coachAthlete.athlete"), textarea("coachView.athlete", "", 3))}${exampleBox(e.coachViewAthlete)}
-      ${field(t("coachAthlete.group"), textarea("coachView.group", "", 3))}${exampleBox(e.coachViewGroup)}
-      ${field(t("coachAthlete.input30"), textarea("athleteInput30s", "", 3))}${exampleBox(e.athleteInput30s)}`);
+      <p class="hint">${esc(t("coachAthlete.note"))}</p>
+      ${h("athletes")}
+      <div class="field"><span class="lbl">${esc(t("coachAthlete.levels"))}</span>${chips("ca.levels", C.athleteLevels, "enums.level")}</div>
+      <div class="field"><span class="lbl">${esc(t("coachAthlete.format"))}</span>${chips("ca.format", C.formats, "enums.format")}</div>
+      <div class="grid2">
+        ${field(t("coachAthlete.count"), input("ca.count", t("coachAthlete.countPh")))}
+        ${field(t("coachAthlete.perWeek"), input("ca.perWeek", t("coachAthlete.perWeekPh")))}
+      </div>
+      ${field(t("coachAthlete.age"), input("ca.age", t("coachAthlete.agePh")))}
+      ${h("input")}
+      ${field(t("coachAthlete.input30"), textarea("ca.input30", "", 3))}${exampleBox(e.athleteInput30s)}
+      ${ch("when")}
+      ${h("coach")}
+      ${ch("coachSees")}
+      ${field(t("coachAthlete.coachSeesMore"), textarea("ca.coachSeesText", "", 3))}${exampleBox(e.coachViewAthlete)}
+      ${ch("groupSees")}
+      ${field(t("coachAthlete.groupSeesMore"), textarea("ca.groupSeesText", "", 3))}${exampleBox(e.coachViewGroup)}
+      ${ch("review")}
+      ${h("alerts")}
+      ${ch("alerts")}
+      ${field(t("coachAthlete.alertsMore"), textarea("ca.alertsText", t("coachAthlete.alertsMorePh"), 3))}
+      ${h("plan")}
+      ${ch("plan")}
+      ${ch("feedback")}
+      ${h("athlete")}
+      ${ch("athleteSees")}
+      ${field(t("coachAthlete.coachOnly"), textarea("ca.coachOnly", t("coachAthlete.coachOnlyPh"), 2))}
+      ${field(t("coachAthlete.more"), textarea("ca.more", "", 3))}`);
   }
 
   function secSubmit() {
@@ -483,19 +558,17 @@
   // ---------- nav progress ----------
   function sectionDone(s) {
     switch (s) {
-      case "about": return !!(S.coach.style || S.coach.athleteLevels.length || S.coach.format.length);
-      case "structure": return !!S.structure.trim();
-      case "qualities": return Object.values(S.qualities).some((v) => v !== null);
+      case "about": return !!(S.coach.name.trim() && igHandle(S.coach.instagram) && (!D.askName || S.disciplineName.trim()));
       case "exercises": return S.exercises.length > 0 && S.exercises.every((e) => exStatus(e) !== "pending");
-      case "tech": return S.technicalActions.some((a) => a.how || a.attemptsAndSuccess);
-      case "coachAthlete": return !!(S.coachView.athlete || S.coachView.group || S.athleteInput30s);
-      case "risks": return !!S.risks.trim();
-      case "comment": return !!S.comment.trim();
+      case "tracking": { const c = trkCounts(); return c.n >= Math.ceil(c.m / 2); }
+      case "coachAthlete": { const a = S.ca; return !!((a.input30 || a.coachSees.length) && (a.alerts.length || a.athleteSees.length)); }
     }
     return false;
   }
   function updateNav() {
     document.querySelectorAll("#secnav a").forEach((a) => a.classList.toggle("done", sectionDone(a.dataset.sec)));
+    const ep = document.getElementById("ex-prog"); if (ep) ep.innerHTML = exProgress();
+    const tp = document.getElementById("trk-prog"); if (tp) tp.innerHTML = trkProgress();
   }
 
   // ---------- events ----------
@@ -541,6 +614,7 @@
     else if ("num" in el.dataset) v = Number(el.value);
     else v = el.value;
     setPath(S, path, v);
+    const miss = el.closest(".is-missing"); if (miss) miss.classList.remove("is-missing");
 
     const i = cardIndex(path);
     if (i >= 0) {
@@ -553,7 +627,17 @@
       if ("rerender" in el.dataset && e.type === "change") rerenderCard(i);
       else refreshCardHead(i);
     }
-    if (path === "consent") document.getElementById("submit-msg").innerHTML = "";
+    const tm = /^track\.(items\.[^.]+|custom\.\d+)\.importance$/.exec(path);
+    if (tm && e.type === "change") {
+      const host = tm[1].startsWith("items.") ? document.querySelector(`.trk[data-tid="${tm[1].slice(6)}"]`) : document.querySelector(`.trk-own[data-cid="${tm[1].split(".")[1]}"]`);
+      if (host) {
+        const sub = host.querySelector(".trk-sub");
+        if (sub) sub.remove();
+        const base = "track." + tm[1] + ".";
+        host.insertAdjacentHTML("beforeend", trkFields(base, getPath(S, "track." + tm[1])));
+      }
+    }
+    if (path === "consent" || path.startsWith("coach.") || path === "disciplineName") document.getElementById("submit-msg").innerHTML = "";
     save();
   }
 
@@ -613,23 +697,17 @@
         redrawExercises();
         break;
       }
-      case "add-q":
-        S.qualitiesCustom.push({ name: "", score: null });
-        document.getElementById("qcustom").innerHTML = qCustomRows();
-        { const rows = document.querySelectorAll("#qcustom input[type=text]"); rows[rows.length - 1].focus(); }
+      case "add-trk": {
+        const inp = document.getElementById("new-trk");
+        S.track.custom.push({ name: inp.value.trim(), importance: "must", freq: "", who: "", note: "" });
+        inp.value = "";
+        document.getElementById("trk-custom").innerHTML = trkCustom();
+        if (!S.track.custom[S.track.custom.length - 1].name) { const r = document.querySelectorAll("#trk-custom .tech-top input"); r[r.length - 1].focus(); }
         break;
-      case "del-q":
-        S.qualitiesCustom.splice(i, 1);
-        document.getElementById("qcustom").innerHTML = qCustomRows();
-        break;
-      case "add-tech":
-        S.technicalActions.push({ name: "", attemptsAndSuccess: false, how: "" });
-        document.getElementById("techlist").innerHTML = techRows();
-        { const rows = document.querySelectorAll("#techlist .tech-top input"); rows[rows.length - 1].focus(); }
-        break;
-      case "del-tech":
-        S.technicalActions.splice(i, 1);
-        document.getElementById("techlist").innerHTML = techRows();
+      }
+      case "del-trk":
+        S.track.custom.splice(i, 1);
+        document.getElementById("trk-custom").innerHTML = trkCustom();
         break;
       case "submit": return askSubmit();
       case "download": return downloadJSON();
@@ -664,10 +742,14 @@
 
   // ---------- payload ----------
   function payload() {
-    const q = {};
-    Object.keys(S.qualities).forEach((k) => { if (S.qualities[k] !== null) q[k] = S.qualities[k]; });
-    q.custom = S.qualitiesCustom.filter((c) => c.name.trim()).map((c) => ({ name: c.name.trim(), score: c.score }));
-    const tracking = S.coach.tracking.slice();
+    const tr = (x, extra) => Object.assign(extra, { importance: x.importance || null, freq: x.importance && x.importance !== "no" ? x.freq || null : null, who: x.importance && x.importance !== "no" ? x.who || null : null, note: (x.note || "").trim() });
+    const items = [];
+    trackDefs().forEach((g) => g.items.forEach((it) => {
+      const x = S.track.items[it.id] || blankTrack();
+      items.push(tr(x, { id: it.id, group: g.id, label: it.label }));
+    }));
+    const a = S.ca;
+    const tx = (v) => String(v || "").trim();
     const out = {
       schemaVersion: SCHEMA_VERSION,
       responseId: S.responseId,
@@ -675,17 +757,7 @@
       lang: LANG,
       submittedAt: new Date().toISOString(),
       discipline: S.discipline,
-      coach: {
-        name: S.coach.name.trim(),
-        contact: S.coach.contact.trim(),
-        style: S.coach.style.trim(),
-        athleteLevels: S.coach.athleteLevels,
-        athleteAge: S.coach.athleteAge.trim(),
-        format: S.coach.format,
-        currentTracking: tracking.join(", ") + (S.coach.trackingOther.trim() ? (tracking.length ? "; " : "") + S.coach.trackingOther.trim() : "")
-      },
-      structure: S.structure.trim(),
-      qualities: q,
+      coach: { name: S.coach.name.trim(), instagram: igHandle(S.coach.instagram) },
       exercises: S.exercises.map((e) => {
         const st = exStatus(e);
         return {
@@ -704,14 +776,30 @@
           overloadSign: e.overloadSign.trim(),
           enteredBy: e.enteredBy,
           bilateral: !!e.bilateral,
+          priority: e.priority || null,
+          frequency: e.frequency || null,
+          levels: e.levels || [],
+          extras: e.extras || [],
           comment: e.comment.trim()
         };
       }),
-      technicalActions: S.technicalActions.filter((a) => a.name.trim()).map((a) => ({ name: a.name.trim(), attemptsAndSuccess: a.attemptsAndSuccess, how: a.how || null })),
-      coachView: { athlete: S.coachView.athlete.trim(), group: S.coachView.group.trim() },
-      athleteInput30s: S.athleteInput30s.trim(),
-      risks: S.risks.trim(),
-      comment: S.comment.trim(),
+      tracking: {
+        items,
+        custom: S.track.custom.filter((c) => c.name.trim()).map((c) => tr(c, { name: c.name.trim() })),
+        top: tx(S.track.top),
+        never: tx(S.track.never),
+        current: S.track.now,
+        currentOther: tx(S.track.nowOther)
+      },
+      coachAthlete: {
+        athleteLevels: a.levels, athleteAge: tx(a.age), format: a.format, athletesCount: tx(a.count), sessionsPerWeek: tx(a.perWeek),
+        athleteInput30s: tx(a.input30), whenEnter: a.when,
+        coachSees: a.coachSees, coachSeesText: tx(a.coachSeesText),
+        groupSees: a.groupSees, groupSeesText: tx(a.groupSeesText), review: a.review,
+        alerts: a.alerts, alertsText: tx(a.alertsText),
+        plan: a.plan, feedback: a.feedback,
+        athleteSees: a.athleteSees, coachOnly: tx(a.coachOnly), more: tx(a.more)
+      },
       consent: S.consent
     };
     if (D.askName) out.disciplineName = S.disciplineName.trim();
@@ -731,6 +819,16 @@
     if (d.close) d.close(); else d.removeAttribute("open");
   }
   function askSubmit() {
+    const miss = D.askName && !S.disciplineName.trim() ? ["f-disc", "submit.needDiscipline"]
+      : !S.coach.name.trim() || !igHandle(S.coach.instagram) ? [!S.coach.name.trim() ? "f-name" : "f-ig", "submit.needAbout"] : null;
+    if (miss) {
+      document.getElementById("submit-msg").innerHTML = `<p class="err">${esc(t(miss[1]))}</p>`;
+      const f = document.getElementById(miss[0]);
+      f.classList.add("is-missing");
+      f.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => { const i = f.querySelector("input"); if (i) i.focus({ preventScroll: true }); }, 400);
+      return;
+    }
     if (!S.consent) {
       document.getElementById("submit-msg").innerHTML = `<p class="err">${esc(t("submit.needConsent"))}</p>`;
       document.querySelector(".consent").scrollIntoView({ behavior: "smooth", block: "center" });

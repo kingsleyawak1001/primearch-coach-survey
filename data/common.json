@@ -13,24 +13,338 @@
     "body_composition"
   ],
   "recordTypes": {
-    "reps":          { "units": { "reps": ["reps"] } },
-    "reps_load":     { "units": { "reps": ["reps"], "load": ["kg", "pct_1rm", "pct_bw"] } },
-    "reps_load_rpe": { "units": { "reps": ["reps"], "load": ["kg", "pct_1rm"], "rpe": ["rpe10"] } },
-    "distance_time": { "units": { "distance": ["m", "km"], "time": ["mmss", "s", "hmmss"] } },
-    "distance":      { "units": { "distance": ["cm", "m"] } },
-    "time":          { "units": { "time": ["s", "mmss"] } },
-    "time_load":     { "units": { "time": ["s", "mmss"], "load": ["kg", "pct_bw"] } },
-    "height":        { "units": { "height": ["cm"] } },
-    "range":         { "units": { "range": ["cm", "deg"] } },
-    "level":         { "units": { "level": ["lvl5", "lvl3"] } },
-    "rounds_rpe":    { "units": { "rounds": ["rounds"], "minutes": ["min"], "rpe": ["rpe10"] } },
-    "session":       { "units": { "minutes": ["min"], "rpe": ["rpe10"] } }
+    "reps": {
+      "units": {
+        "reps": [
+          "reps"
+        ]
+      }
+    },
+    "reps_load": {
+      "units": {
+        "reps": [
+          "reps"
+        ],
+        "load": [
+          "kg",
+          "pct_1rm",
+          "pct_bw"
+        ]
+      }
+    },
+    "reps_load_rpe": {
+      "units": {
+        "reps": [
+          "reps"
+        ],
+        "load": [
+          "kg",
+          "pct_1rm"
+        ],
+        "rpe": [
+          "rpe10"
+        ]
+      }
+    },
+    "distance_time": {
+      "units": {
+        "distance": [
+          "m",
+          "km"
+        ],
+        "time": [
+          "mmss",
+          "s",
+          "hmmss"
+        ]
+      }
+    },
+    "distance": {
+      "units": {
+        "distance": [
+          "cm",
+          "m"
+        ]
+      }
+    },
+    "time": {
+      "units": {
+        "time": [
+          "s",
+          "mmss"
+        ]
+      }
+    },
+    "time_load": {
+      "units": {
+        "time": [
+          "s",
+          "mmss"
+        ],
+        "load": [
+          "kg",
+          "pct_bw"
+        ]
+      }
+    },
+    "height": {
+      "units": {
+        "height": [
+          "cm"
+        ]
+      }
+    },
+    "range": {
+      "units": {
+        "range": [
+          "cm",
+          "deg"
+        ]
+      }
+    },
+    "level": {
+      "units": {
+        "level": [
+          "lvl5",
+          "lvl3"
+        ]
+      }
+    },
+    "rounds_rpe": {
+      "units": {
+        "rounds": [
+          "rounds"
+        ],
+        "minutes": [
+          "min"
+        ],
+        "rpe": [
+          "rpe10"
+        ]
+      }
+    },
+    "session": {
+      "units": {
+        "minutes": [
+          "min"
+        ],
+        "rpe": [
+          "rpe10"
+        ]
+      }
+    }
   },
-  "kinds": ["result", "load", "both"],
-  "better": ["up", "down", "none"],
-  "enteredBy": ["athlete", "coach", "coach_group"],
-  "athleteLevels": ["beginner", "amateur", "competitive", "pro"],
-  "formats": ["individual", "group", "team"],
-  "tracking": ["notebook", "chat", "spreadsheet", "app", "memory", "none"],
-  "techHow": ["eye", "video", "counter", "partner", "none"]
+  "kinds": [
+    "result",
+    "load",
+    "both"
+  ],
+  "better": [
+    "up",
+    "down",
+    "none"
+  ],
+  "enteredBy": [
+    "athlete",
+    "coach",
+    "coach_group"
+  ],
+  "athleteLevels": [
+    "beginner",
+    "amateur",
+    "competitive",
+    "pro"
+  ],
+  "formats": [
+    "individual",
+    "group",
+    "team"
+  ],
+  "tracking": [
+    "notebook",
+    "chat",
+    "spreadsheet",
+    "app",
+    "memory",
+    "none"
+  ],
+  "techHow": [
+    "eye",
+    "video",
+    "counter",
+    "partner",
+    "none"
+  ],
+  "priority": [
+    "key",
+    "support",
+    "rare"
+  ],
+  "frequency": [
+    "every",
+    "w2_3",
+    "w1",
+    "monthly",
+    "cycle"
+  ],
+  "extras": [
+    "sets",
+    "rest",
+    "tempo",
+    "hr",
+    "rpe",
+    "pain",
+    "video",
+    "note"
+  ],
+  "importance": [
+    "must",
+    "nice",
+    "no"
+  ],
+  "trackFreq": [
+    "session",
+    "day",
+    "week",
+    "month",
+    "start"
+  ],
+  "trackWho": [
+    "athlete",
+    "coach",
+    "auto"
+  ],
+  "track": [
+    {
+      "id": "session",
+      "items": [
+        "duration",
+        "session_rpe",
+        "session_type",
+        "attendance",
+        "plan_done"
+      ]
+    },
+    {
+      "id": "volume",
+      "items": [
+        "sets_reps",
+        "weights",
+        "distance",
+        "work_time",
+        "rounds",
+        "hr",
+        "speed"
+      ]
+    },
+    {
+      "id": "body",
+      "items": [
+        "body_weight",
+        "weight_cut",
+        "measurements",
+        "growth",
+        "nutrition",
+        "hydration"
+      ]
+    },
+    {
+      "id": "wellbeing",
+      "items": [
+        "sleep",
+        "fatigue",
+        "soreness",
+        "pain",
+        "mood",
+        "resting_hr",
+        "cycle",
+        "missed"
+      ]
+    },
+    {
+      "id": "tech",
+      "items": [
+        "tech_video",
+        "tech_rating"
+      ]
+    },
+    {
+      "id": "comp",
+      "items": [
+        "comp_results",
+        "comp_review",
+        "phase",
+        "next_start"
+      ]
+    }
+  ],
+  "ca": {
+    "when": [
+      "right_after",
+      "evening",
+      "morning",
+      "before_next",
+      "coach_enters"
+    ],
+    "coachSees": [
+      "progress_tests",
+      "weekly_load",
+      "attendance",
+      "wellbeing",
+      "pain_flags",
+      "body_weight",
+      "plan_done",
+      "technique",
+      "comp_results",
+      "records"
+    ],
+    "groupSees": [
+      "who_missed",
+      "who_overloaded",
+      "who_not_logged",
+      "test_ranking",
+      "team_load",
+      "weight_status",
+      "ready_for_start"
+    ],
+    "alerts": [
+      "missed",
+      "load_spike",
+      "pain",
+      "result_drop",
+      "weight_off",
+      "test_due",
+      "not_logged",
+      "bad_sleep"
+    ],
+    "plan": [
+      "app_plan",
+      "chat",
+      "verbal",
+      "paper",
+      "none"
+    ],
+    "feedback": [
+      "comment",
+      "rating",
+      "video_review",
+      "voice",
+      "in_person"
+    ],
+    "athleteSees": [
+      "own_progress",
+      "records",
+      "plan",
+      "coach_comments",
+      "group_compare",
+      "load_status",
+      "next_test"
+    ],
+    "review": [
+      "daily",
+      "after_session",
+      "weekly",
+      "before_start"
+    ]
+  }
 }

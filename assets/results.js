@@ -83,8 +83,10 @@
   const discName = (d) => (d.discipline === LIST.other && d.disciplineName ? NAMES[d.discipline] + ": " + d.disciplineName : NAMES[d.discipline] || d.discipline);
   const who = (d, i) => {
     const c = d.coach || {};
-    return (c.name || "Тренер " + (i + 1)) + (d.version > 1 ? " · v" + d.version : "");
+    return (c.name || "Тренер " + (i + 1)) + (c.instagram ? " @" + c.instagram : "") + (d.version > 1 ? " · v" + d.version : "");
   };
+  const ig = (h) => (h ? `<a href="https://www.instagram.com/${encodeURIComponent(h)}/" target="_blank" rel="noopener noreferrer">@${esc(h)}</a>` : "");
+  const list_ = (ns, arr) => (arr || []).map((v) => tl(ns, v)).join(", ");
 
   function render() {
     const rows = visible();
@@ -106,36 +108,22 @@
   }
 
   function renderDisc(list) {
-    return [coaches(list), qualities(list), exercises(list), tech(list), texts(list)].join("");
+    return [coaches(list), exercises(list), tracking(list), coachAthlete(list)].join("");
   }
   const sec = (title, body) => `<section class="sec"><h2>${esc(title)}</h2>${body}</section>`;
 
   function coaches(list) {
     return sec("Тренеры (" + list.length + ")", `<div class="r-scroll"><table class="r-table">
-      <tr><th>Кто</th><th>Стиль</th><th>Уровень атлетов</th><th>Возраст</th><th>Формат</th><th>Учёт сейчас</th><th>Отправлено</th></tr>
+      <tr><th>Тренер</th><th>Instagram</th><th>Атлеты</th><th>Сколько</th><th>Формат</th><th>Отправлено</th></tr>
       ${list.map((d, i) => {
-        const c = d.coach || {};
-        return `<tr><td><b>${esc(who(d, i))}</b>${c.contact ? "<br>" + esc(c.contact) : ""}${d.disciplineName ? "<br><small>" + esc(discName(d)) + "</small>" : ""}</td>
-          <td>${esc(c.style)}</td><td>${esc((c.athleteLevels || []).map((v) => tl("enums.level", v)).join(", "))}</td>
-          <td>${esc(c.athleteAge)}</td><td>${esc((c.format || []).map((v) => tl("enums.format", v)).join(", "))}</td>
-          <td>${esc((c.currentTracking || "").split(/,\s*/).map((v) => (t("enums.tracking." + v) !== "enums.tracking." + v ? t("enums.tracking." + v) : v)).join(", "))}</td>
+        const c = d.coach || {}, a = d.coachAthlete || {};
+        return `<tr><td><b>${esc(c.name || "Тренер " + (i + 1))}</b>${d.version > 1 ? " <small>v" + d.version + "</small>" : ""}${d.disciplineName ? "<br><small>" + esc(discName(d)) + "</small>" : ""}</td>
+          <td>${ig(c.instagram)}</td>
+          <td>${esc(list_("enums.level", a.athleteLevels))}${a.athleteAge ? "<br><small>" + esc(a.athleteAge) + "</small>" : ""}</td>
+          <td>${esc(a.athletesCount || "")}${a.sessionsPerWeek ? "<br><small>" + esc(a.sessionsPerWeek) + " трен./нед.</small>" : ""}</td>
+          <td>${esc(list_("enums.format", a.format))}</td>
           <td class="r-num">${d.submittedAt ? esc(new Date(d.submittedAt).toLocaleDateString("ru")) : ""}</td></tr>`;
       }).join("")}</table></div>`);
-  }
-
-  function qualities(list) {
-    const rows = C.qualities.map((k) => {
-      const v = list.map((d) => d.qualities && d.qualities[k]).filter((x) => typeof x === "number");
-      const avg = v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
-      return { name: t("enums.quality." + k), avg, n: v.length, all: v };
-    });
-    list.forEach((d) => ((d.qualities && d.qualities.custom) || []).forEach((c) => rows.push({ name: c.name + " (своё)", avg: c.score, n: 1, all: [c.score] })));
-    rows.sort((a, b) => (b.avg ?? -1) - (a.avg ?? -1));
-    return sec("Качества: средняя важность 0–3", `<table class="r-table">
-      <tr><th>Качество</th><th style="width:40%"></th><th class="r-num">Среднее</th><th class="r-num">Оценки</th></tr>
-      ${rows.map((r) => `<tr><td>${esc(r.name)}</td><td><div class="r-meter"><i style="width:${r.avg == null ? 0 : (r.avg / 3) * 100}%"></i></div></td>
-        <td class="r-num">${r.avg == null ? "—" : r.avg.toFixed(1)}</td><td class="r-num">${esc(r.all.join(" "))}</td></tr>`).join("")}
-    </table>`);
   }
 
   function exercises(list) {
@@ -165,40 +153,87 @@
     const rows = e.status === "removed"
       ? [["Почему убрал", e.comment || "—"]]
       : [
+          ["Важность", e.priority ? tl("enums.priority", e.priority) : ""],
           ["Записывает", tl("enums.record", e.record) + (units ? " (" + units + ")" : "") + (e.bilateral ? ", Л и П отдельно" : "")],
+          ["Ещё записывать", list_("enums.extras", e.extras)],
           ["Это", tl("enums.kind", e.kind) + " · " + tl("enums.better", e.better)],
           ["Результат", e.resultMetric], ["Нагрузка", e.loadMetric],
           ["Тест", e.test ? (e.test.protocol || "") + (e.test.everyWeeks ? " — раз в " + e.test.everyWeeks + " нед." : "") : ""],
           ["Объём в неделю", e.loadCorridor], ["Перегрузка", e.overloadSign],
-          ["Кто вводит", tl("enums.enteredBy", e.enteredBy)], ["Комментарий", e.comment]
+          ["Как часто", e.frequency ? tl("enums.frequency", e.frequency) : ""],
+          ["Кто вводит", tl("enums.enteredBy", e.enteredBy)],
+          ["Для кого", list_("enums.level", e.levels)], ["Комментарий", e.comment]
         ].filter((r) => r[1] && r[1] !== "—");
     const st = e.status === "kept" && !e.reviewed ? "не трогал" : t("exercises.badge." + e.status);
     return `<div class="r-coach"><span class="who">${esc(who(d, i))}</span> · <small>${esc(st)}</small>
       <dl>${rows.map((r) => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl></div>`;
   }
 
-  function tech(list) {
-    const items = [];
-    list.forEach((d, i) => (d.technicalActions || []).forEach((a) => items.push({ d, i, a })));
-    return sec("Технические действия", items.length ? `<div class="r-scroll"><table class="r-table">
-      <tr><th>Действие</th><th>Тренер</th><th>Попытки и успешные</th><th>Как считает</th></tr>
-      ${items.map(({ d, i, a }) => `<tr><td>${esc(a.name)}</td><td>${esc(who(d, i))}</td><td>${a.attemptsAndSuccess ? "да" : "—"}</td><td>${esc(tl("enums.techHow", a.how))}</td></tr>`).join("")}
-    </table></div>` : `<p class="r-empty">Нет ответов.</p>`);
+  function tracking(list) {
+    const map = new Map();
+    list.forEach((d, i) => {
+      const tr = d.tracking || {};
+      (tr.items || []).concat((tr.custom || []).map((x) => Object.assign({ id: "custom:" + x.name.toLowerCase(), group: "custom", label: x.name }, x))).forEach((x) => {
+        if (!map.has(x.id)) map.set(x.id, { label: x.label, group: x.group, must: 0, nice: 0, no: 0, rows: [] });
+        const g = map.get(x.id);
+        if (x.importance) g[x.importance]++;
+        if (x.importance && x.importance !== "no") g.rows.push({ d, i, x });
+      });
+    });
+    const n = list.length;
+    const items = [...map.values()].filter((g) => g.must + g.nice + g.no > 0)
+      .sort((a, b) => (b.must * 2 + b.nice) - (a.must * 2 + a.nice) || b.must - a.must);
+    const pct = (v) => (n ? (v / n) * 100 : 0);
+    const table = items.length ? `<div class="r-scroll"><table class="r-table">
+      <tr><th>Показатель</th><th style="width:34%"></th><th class="r-num">Обяз.</th><th class="r-num">Полезно</th><th class="r-num">Не нужно</th></tr>
+      ${items.map((g) => `<tr><td>${esc(g.label)}${g.group === "custom" ? " <small>(своё)</small>" : ""}
+          ${g.rows.length ? `<details class="r-mini"><summary>как и кто</summary>${g.rows.map(({ d, i, x }) => `<div><b>${esc(who(d, i))}</b>: ${esc(tl("enums.importance", x.importance))}${x.freq ? ", " + esc(tl("enums.trackFreq", x.freq).toLowerCase()) : ""}${x.who ? ", вводит " + esc(tl("enums.trackWho", x.who).toLowerCase()) : ""}${x.note ? " — " + esc(x.note) : ""}</div>`).join("")}</details>` : ""}</td>
+        <td><div class="r-stack"><i class="m" style="width:${pct(g.must)}%"></i><i class="n" style="width:${pct(g.nice)}%"></i></div></td>
+        <td class="r-num">${g.must}</td><td class="r-num">${g.nice}</td><td class="r-num">${g.no}</td></tr>`).join("")}
+    </table></div>` : `<p class="r-empty">Нет ответов.</p>`;
+    return sec("Что учитывать", `<p class="hint">Сверху — то, что тренеры чаще называют обязательным. Полоса: тёмная — «обязательно», светлая — «полезно», от числа тренеров.</p>${table}
+      ${texts(list, [
+        ["Без чего учёт бесполезен (топ-3)", (d) => d.tracking && d.tracking.top],
+        ["Что никто не будет заполнять", (d) => d.tracking && d.tracking.never],
+        ["Как ведут учёт сейчас", (d) => d.tracking && [list_("enums.tracking", d.tracking.current), d.tracking.currentOther].filter(Boolean).join("; ")]
+      ])}`);
   }
 
-  function texts(list) {
-    const qs = [
-      ["Структура соревнования и тренировки", (d) => d.structure],
-      ["Что тренер хочет видеть об атлете", (d) => d.coachView && d.coachView.athlete],
-      ["Что тренер хочет видеть о группе", (d) => d.coachView && d.coachView.group],
-      ["Что атлет введёт за 30 секунд", (d) => d.athleteInput30s],
-      ["Риски и перегрузки", (d) => d.risks],
-      ["Комментарий: что лишнее, что упустили", (d) => d.comment]
-    ];
-    return sec("Ответы текстом", qs.map(([q, f]) => {
+  function tally(list, key, ns) {
+    const c = {};
+    list.forEach((d) => ((d.coachAthlete || {})[key] || []).forEach((v) => (c[v] = (c[v] || 0) + 1)));
+    const rows = Object.entries(c).sort((a, b) => b[1] - a[1]);
+    if (!rows.length) return `<p class="r-empty">Нет ответов.</p>`;
+    return `<div class="r-tally">${rows.map(([v, k]) => `<span class="r-tv"><span>${esc(tl(ns, v))}</span><b>${k} из ${list.length}</b></span>`).join("")}</div>`;
+  }
+
+  function coachAthlete(list) {
+    const q = (title, key, ns) => `<div class="r-q"><h4>${esc(title)}</h4>${tally(list, key, ns)}</div>`;
+    const ca = (k) => (d) => d.coachAthlete && d.coachAthlete[k];
+    return sec("Тренер и атлет", [
+      q("Когда атлету удобно вводить", "whenEnter", "enums.ca.when"),
+      q("Тренер хочет видеть об атлете", "coachSees", "enums.ca.coachSees"),
+      q("О группе", "groupSees", "enums.ca.groupSees"),
+      q("Как часто смотрит данные", "review", "enums.ca.review"),
+      q("Когда предупреждать тренера", "alerts", "enums.ca.alerts"),
+      q("Как даёт задание", "plan", "enums.ca.plan"),
+      q("Как даёт обратную связь", "feedback", "enums.ca.feedback"),
+      q("Что видит атлет", "athleteSees", "enums.ca.athleteSees")
+    ].join("") + texts(list, [
+      ["Что атлет введёт за 30 секунд", ca("athleteInput30s")],
+      ["Об атлете — своими словами", ca("coachSeesText")],
+      ["О группе — своими словами", ca("groupSeesText")],
+      ["Другие сигналы и пороги", ca("alertsText")],
+      ["Видит только тренер", ca("coachOnly")],
+      ["Что ещё важно", ca("more")]
+    ]));
+  }
+
+  function texts(list, qs) {
+    return qs.map(([q, f]) => {
       const ans = list.map((d, i) => ({ d, i, v: f(d) })).filter((x) => x.v);
       return `<div class="r-q"><h4>${esc(q)}</h4>${ans.length ? ans.map((x) => `<div class="r-ans"><span class="who">${esc(who(x.d, x.i))}</span>${esc(x.v)}</div>`).join("") : `<p class="r-empty">Нет ответов.</p>`}</div>`;
-    }).join(""));
+    }).join("");
   }
 
   function onClick(e) {
