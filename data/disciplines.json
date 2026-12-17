@@ -30,9 +30,13 @@
     },
     {
       "title": {
-        "ru": "Практики движения"
+        "ru": "Групповые тренировки"
       },
       "items": [
+        "functional",
+        "mobility-flow",
+        "dynamic-stretching",
+        "yoga",
         "pilates",
         "stretching"
       ]

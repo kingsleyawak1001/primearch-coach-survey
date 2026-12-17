@@ -56,6 +56,7 @@
       if (!all.includes(disc)) return renderChooser(list, t("errors.unknown"));
       D = await getJSON("data/" + disc + ".json");
       EX = D.example ? D : await getJSON("data/" + list.exampleSource + ".json");
+      if (D.group) applyGroupWording();
     } catch (e) {
       app.innerHTML = `<div class="wrap"><p class="err">${esc(t("errors.load"))}</p></div>`;
       return;
@@ -63,6 +64,19 @@
     const restored = loadState();
     renderSurvey(restored);
   }
+
+  // Групповые направления: «клиент» вместо «атлет», без вариантов про старты.
+  function applyGroupWording() {
+    const sw = (v) => typeof v === "string"
+      ? v.replace(/атлет/g, "клиент").replace(/Атлет/g, "Клиент").replace(/спортсменок/g, "клиенток")
+      : Array.isArray(v) ? v.map(sw)
+      : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, sw(x)])) : v;
+    const over = T.groupOverride || {};
+    T = sw(T);
+    Object.keys(over).forEach((k) => setPath(T, k, over[k]));
+    if (T.guide.parts && T.guide.partsGroup) T.guide.parts[2].d = T.guide.partsGroup;
+  }
+  const caBlocks = () => C.caBlocks.filter((b) => !b.only || (b.only === "group" && D.group));
 
   // ---------- chooser ----------
   async function renderChooser(list, error) {
@@ -129,7 +143,7 @@
     }, extra || {});
   }
 
-  const caFields = () => C.caBlocks.flatMap((b) => b.fields);
+  const caFields = () => caBlocks().flatMap((b) => b.fields);
 
   function freshState() {
     const ca = {};
@@ -428,7 +442,11 @@
   }
 
   // ---------- coach & athlete ----------
-  function caList(f) { return f.list ? C[f.list] : C.ca[f.k]; }
+  function caList(f) {
+    const all = f.list ? C[f.list] : C.ca[f.k];
+    const ex = D.group && C.groupExclude && C.groupExclude[f.k];
+    return ex ? all.filter((v) => !ex.includes(v)) : all;
+  }
   function caNs(f) { return f.ns || "enums.ca." + f.k; }
   function caField(f) {
     const e = EX.example || {};
@@ -451,7 +469,7 @@
   }
   const caAnswered = (f) => { const v = S.ca[f.k]; return Array.isArray(v) ? v.length > 0 : v && typeof v === "object" ? Object.keys(v).length > 0 : !!String(v || "").trim(); };
   function caCounts() {
-    return { n: C.caBlocks.filter((b) => b.fields.some(caAnswered)).length, m: C.caBlocks.length };
+    return { n: caBlocks().filter((b) => b.fields.some(caAnswered)).length, m: caBlocks().length };
   }
   function caProgress() {
     const { n, m } = caCounts();
@@ -462,7 +480,7 @@
     return section("coachAthlete", `
       <p class="hint">${esc(t("coachAthlete.note"))}</p>
       <p class="prog" id="ca-prog">${caProgress()}</p>
-      ${C.caBlocks.map((b, i) => `<div class="ca-block" id="ca-${b.id}">
+      ${caBlocks().map((b, i) => `<div class="ca-block" id="ca-${b.id}">
         <h3 class="ca-bh"><span class="n">${no}.${i + 1}</span>${esc(t("coachAthlete.g." + b.id))}</h3>
         <p class="hint ca-bn">${esc(t("coachAthlete.gn." + b.id))}</p>
         ${b.fields.map(caField).join("")}

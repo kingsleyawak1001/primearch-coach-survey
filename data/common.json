@@ -386,9 +386,125 @@
       "cancel",
       "to_doctor",
       "watch"
+    ],
+    "mixedLevels": [
+      "variants",
+      "props",
+      "level_groups",
+      "cues",
+      "same"
+    ],
+    "classItems": [
+      "attendance",
+      "theme",
+      "intensity",
+      "duration",
+      "sequence",
+      "client_feel",
+      "client_pain",
+      "home_task"
+    ],
+    "classWho": [
+      "coach",
+      "client",
+      "no"
+    ],
+    "progressHow": [
+      "assessment",
+      "level_up",
+      "feel",
+      "less_pain",
+      "regularity",
+      "photos",
+      "skills",
+      "shape"
+    ],
+    "assessEvery": [
+      "w2",
+      "w4",
+      "w8",
+      "never"
+    ],
+    "beforeClass": [
+      "limits_flag",
+      "zones",
+      "pregnancy",
+      "experience",
+      "goal",
+      "new_client"
+    ],
+    "churn": [
+      "no_progress",
+      "too_hard",
+      "too_easy",
+      "schedule",
+      "boring",
+      "price",
+      "injury",
+      "no_attention"
+    ],
+    "churnAction": [
+      "write",
+      "call",
+      "nothing",
+      "offer",
+      "notice_only"
+    ],
+    "homePractice": [
+      "often",
+      "sometimes",
+      "no"
     ]
   },
   "caBlocks": [
+    {
+      "id": "group",
+      "only": "group",
+      "fields": [
+        {
+          "k": "classSize",
+          "type": "text"
+        },
+        {
+          "k": "mixedLevels",
+          "type": "chips"
+        },
+        {
+          "k": "classRecord",
+          "type": "matrix",
+          "items": "classItems",
+          "opts": "classWho"
+        },
+        {
+          "k": "progressHow",
+          "type": "chips"
+        },
+        {
+          "k": "assessEvery",
+          "type": "seg"
+        },
+        {
+          "k": "beforeClass",
+          "type": "chips"
+        },
+        {
+          "k": "homePractice",
+          "type": "seg"
+        },
+        {
+          "k": "churn",
+          "type": "chips"
+        },
+        {
+          "k": "churnAction",
+          "type": "chips"
+        },
+        {
+          "k": "groupMore",
+          "type": "area"
+        }
+      ]
+    },
     {
       "id": "athletes",
       "fields": [
@@ -645,5 +761,31 @@
         }
       ]
     }
-  ]
+  ],
+  "groupExclude": {
+    "review": [
+      "before_start"
+    ],
+    "coachSees": [
+      "comp_results"
+    ],
+    "groupSees": [
+      "weight_status",
+      "ready_for_start"
+    ],
+    "alerts": [
+      "weight_off"
+    ],
+    "horizon": [
+      "cycle"
+    ],
+    "coachEnters": [
+      "weigh_in",
+      "comp_results"
+    ],
+    "levels": [
+      "competitive",
+      "pro"
+    ]
+  }
 }

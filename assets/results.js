@@ -194,7 +194,8 @@
   }
 
   function coachAthlete(list) {
-    return C.caBlocks.map((b, i) => sec("3." + (i + 1) + " " + t("coachAthlete.g." + b.id), b.fields.map((f) => {
+    const has = (b) => list.some((d) => b.fields.some((f) => { const v = (d.coachAthlete || {})[f.k]; return Array.isArray(v) ? v.length : v && typeof v === "object" ? Object.keys(v).length : v; }));
+    return C.caBlocks.filter((b) => !b.only || has(b)).map((b, i) => sec("3." + (i + 1) + " " + t("coachAthlete.g." + b.id), b.fields.map((f) => {
       const label = t("coachAthlete.f." + f.k);
       if (f.type === "matrix") return `<div class="r-q"><h4>${esc(label)}</h4>${matrix(list, f)}</div>`;
       if (f.type === "chips" || f.type === "seg") return `<div class="r-q"><h4>${esc(label)}</h4>${tally(list, f)}</div>`;
