@@ -119,6 +119,13 @@
           "rpe10"
         ]
       }
+    },
+    "bodyweight": {
+      "units": {
+        "load": [
+          "kg"
+        ]
+      }
     }
   },
   "kinds": [
@@ -454,6 +461,52 @@
       "often",
       "sometimes",
       "no"
+    ],
+    "ptFormat": [
+      "personal",
+      "split",
+      "program",
+      "online",
+      "mixed"
+    ],
+    "ptItems": [
+      "exercises",
+      "sets",
+      "rpe",
+      "duration",
+      "cardio",
+      "body_weight",
+      "measurements",
+      "photos",
+      "nutrition",
+      "steps"
+    ],
+    "ptWho": [
+      "coach",
+      "client",
+      "no"
+    ],
+    "ptSolo": [
+      "same_program",
+      "cardio_only",
+      "own_way",
+      "nothing"
+    ],
+    "ptProgress": [
+      "weights_up",
+      "measurements",
+      "body_weight",
+      "photos",
+      "feel",
+      "technique",
+      "habits",
+      "pain_less"
+    ],
+    "programLength": [
+      "w4",
+      "w8",
+      "w12",
+      "open"
     ]
   },
   "caBlocks": [
@@ -501,6 +554,48 @@
         },
         {
           "k": "groupMore",
+          "type": "area"
+        }
+      ]
+    },
+    {
+      "id": "pt",
+      "only": "clients",
+      "fields": [
+        {
+          "k": "ptFormat",
+          "type": "chips"
+        },
+        {
+          "k": "ptRecord",
+          "type": "matrix",
+          "items": "ptItems",
+          "opts": "ptWho"
+        },
+        {
+          "k": "ptSolo",
+          "type": "chips"
+        },
+        {
+          "k": "ptProgress",
+          "type": "chips"
+        },
+        {
+          "k": "programLength",
+          "type": "seg"
+        },
+        {
+          "k": "ptChurn",
+          "type": "chips",
+          "src": "churn"
+        },
+        {
+          "k": "ptChurnAction",
+          "type": "chips",
+          "src": "churnAction"
+        },
+        {
+          "k": "ptMore",
           "type": "area"
         }
       ]

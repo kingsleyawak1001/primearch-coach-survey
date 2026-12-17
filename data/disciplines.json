@@ -30,6 +30,15 @@
     },
     {
       "title": {
+        "ru": "Зал"
+      },
+      "items": [
+        "gym",
+        "bodybuilding"
+      ]
+    },
+    {
+      "title": {
         "ru": "Групповые тренировки"
       },
       "items": [

@@ -175,7 +175,7 @@
       const v = (d.coachAthlete || {})[f.k];
       (Array.isArray(v) ? v : v ? [v] : []).forEach((x) => (c[x] = (c[x] || 0) + 1));
     });
-    const ns = f.ns || "enums.ca." + f.k;
+    const ns = f.ns || "enums.ca." + (f.src || f.k);
     const rows = Object.entries(c).sort((a, b) => b[1] - a[1]);
     if (!rows.length) return `<p class="r-empty">Нет ответов.</p>`;
     return `<div class="r-tally">${rows.map(([v, k]) => `<span class="r-tv"><span>${esc(tl(ns, v))}</span><b>${k} из ${list.length}</b></span>`).join("")}</div>`;

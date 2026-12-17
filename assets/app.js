@@ -56,7 +56,7 @@
       if (!all.includes(disc)) return renderChooser(list, t("errors.unknown"));
       D = await getJSON("data/" + disc + ".json");
       EX = D.example ? D : await getJSON("data/" + list.exampleSource + ".json");
-      if (D.group) applyGroupWording();
+      if (D.group || D.clients) applyGroupWording();
     } catch (e) {
       app.innerHTML = `<div class="wrap"><p class="err">${esc(t("errors.load"))}</p></div>`;
       return;
@@ -74,9 +74,9 @@
     const over = T.groupOverride || {};
     T = sw(T);
     Object.keys(over).forEach((k) => setPath(T, k, over[k]));
-    if (T.guide.parts && T.guide.partsGroup) T.guide.parts[2].d = T.guide.partsGroup;
+    if (T.guide.parts) T.guide.parts[2].d = D.group ? T.guide.partsGroup : T.guide.partsClients;
   }
-  const caBlocks = () => C.caBlocks.filter((b) => !b.only || (b.only === "group" && D.group));
+  const caBlocks = () => C.caBlocks.filter((b) => !b.only || (b.only === "group" && D.group) || (b.only === "clients" && D.clients));
 
   // ---------- chooser ----------
   async function renderChooser(list, error) {
@@ -443,11 +443,11 @@
 
   // ---------- coach & athlete ----------
   function caList(f) {
-    const all = f.list ? C[f.list] : C.ca[f.k];
-    const ex = D.group && C.groupExclude && C.groupExclude[f.k];
+    const all = f.list ? C[f.list] : C.ca[f.src || f.k];
+    const ex = (D.group || D.clients) && C.groupExclude && C.groupExclude[f.k];
     return ex ? all.filter((v) => !ex.includes(v)) : all;
   }
-  function caNs(f) { return f.ns || "enums.ca." + f.k; }
+  function caNs(f) { return f.ns || "enums.ca." + (f.src || f.k); }
   function caField(f) {
     const e = EX.example || {};
     const label = t("coachAthlete.f." + f.k);
