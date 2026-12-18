@@ -74,7 +74,7 @@
     const over = T.groupOverride || {};
     T = sw(T);
     Object.keys(over).forEach((k) => setPath(T, k, over[k]));
-    if (T.guide.parts) T.guide.parts[2].d = D.group ? T.guide.partsGroup : T.guide.partsClients;
+    if (T.guide.parts && T.guide.partsGroup) T.guide.parts[2].d = T.guide.partsGroup;
   }
   const caBlocks = () => C.caBlocks.filter((b) => !b.only || (b.only === "group" && D.group) || (b.only === "clients" && D.clients));
 
@@ -316,11 +316,11 @@
 
   function secAbout() {
     const req = ` <span class="req">${esc(t("about.required"))}</span>`;
-    const rf = (label, inner, note, id) => `<label class="field" id="${id}"><span class="lbl">${esc(label)}${req}</span>${inner}${note ? `<span class="hint">${esc(note)}</span>` : ""}</label>`;
+    const rf = (label, inner, note, id, opt) => `<label class="field" id="${id}"><span class="lbl">${esc(label)}${opt ? "" : req}</span>${inner}${note ? `<span class="hint">${esc(note)}</span>` : ""}</label>`;
     return section("about", `
       <p class="hint">${esc(t("about.note"))}</p>
       ${D.askName ? rf(t("about.disciplineName"), input("disciplineName", t("about.disciplineNamePh")), "", "f-disc") : ""}
-      ${rf(t("about.name"), `<input type="text" data-bind="coach.name" value="${esc(S.coach.name)}" placeholder="${esc(t("about.namePh"))}" autocomplete="name">`, "", "f-name")}
+      ${rf(t("about.name"), `<input type="text" data-bind="coach.name" value="${esc(S.coach.name)}" placeholder="${esc(t("about.namePh"))}" autocomplete="name">`, "", "f-name", true)}
       ${rf(t("about.instagram"), `<span class="at-input"><span aria-hidden="true">@</span><input type="text" data-bind="coach.instagram" value="${esc(S.coach.instagram)}" placeholder="${esc(t("about.instagramPh"))}" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url"></span>`, t("about.instagramNote"), "f-ig")}`);
   }
   function igHandle(v) {
@@ -509,9 +509,9 @@
   // ---------- nav progress ----------
   function sectionDone(s) {
     switch (s) {
-      case "about": return !!(S.coach.name.trim() && igHandle(S.coach.instagram) && (!D.askName || S.disciplineName.trim()));
+      case "about": return !!(igHandle(S.coach.instagram) && (!D.askName || S.disciplineName.trim()));
       case "exercises": return S.exercises.length > 0 && S.exercises.every((e) => exStatus(e) !== "pending");
-      case "coachAthlete": { const c = caCounts(); return c.n >= c.m - 2; }
+      case "coachAthlete": { const c = caCounts(); return c.n >= c.m - 1; }
     }
     return false;
   }
@@ -727,7 +727,7 @@
   }
   function askSubmit() {
     const miss = D.askName && !S.disciplineName.trim() ? ["f-disc", "submit.needDiscipline"]
-      : !S.coach.name.trim() || !igHandle(S.coach.instagram) ? [!S.coach.name.trim() ? "f-name" : "f-ig", "submit.needAbout"] : null;
+      : !igHandle(S.coach.instagram) ? ["f-ig", "submit.needAbout"] : null;
     if (miss) {
       document.getElementById("submit-msg").innerHTML = `<p class="err">${esc(t(miss[1]))}</p>`;
       const f = document.getElementById(miss[0]);

@@ -507,349 +507,71 @@
       "w8",
       "w12",
       "open"
+    ],
+    "checkEvery": [
+      "w2",
+      "w4",
+      "w8",
+      "cycle"
+    ],
+    "checkWhat": [
+      "tests",
+      "body_weight",
+      "measurements",
+      "feel",
+      "pain",
+      "video",
+      "comp"
+    ],
+    "checkWho": [
+      "coach",
+      "athlete",
+      "both"
+    ],
+    "dailyWhat": [
+      "attendance",
+      "rpe",
+      "results",
+      "feel",
+      "pain",
+      "note"
     ]
   },
   "caBlocks": [
     {
-      "id": "group",
-      "only": "group",
+      "id": "check",
       "fields": [
         {
-          "k": "classSize",
-          "type": "text"
-        },
-        {
-          "k": "mixedLevels",
-          "type": "chips"
-        },
-        {
-          "k": "classRecord",
-          "type": "matrix",
-          "items": "classItems",
-          "opts": "classWho"
-        },
-        {
-          "k": "progressHow",
-          "type": "chips"
-        },
-        {
-          "k": "assessEvery",
+          "k": "checkEvery",
           "type": "seg"
         },
         {
-          "k": "beforeClass",
+          "k": "checkWhat",
           "type": "chips"
         },
         {
-          "k": "homePractice",
-          "type": "seg"
-        },
-        {
-          "k": "churn",
-          "type": "chips"
-        },
-        {
-          "k": "churnAction",
-          "type": "chips"
-        },
-        {
-          "k": "groupMore",
-          "type": "area"
-        }
-      ]
-    },
-    {
-      "id": "pt",
-      "only": "clients",
-      "fields": [
-        {
-          "k": "ptFormat",
-          "type": "chips"
-        },
-        {
-          "k": "ptRecord",
-          "type": "matrix",
-          "items": "ptItems",
-          "opts": "ptWho"
-        },
-        {
-          "k": "ptSolo",
-          "type": "chips"
-        },
-        {
-          "k": "ptProgress",
-          "type": "chips"
-        },
-        {
-          "k": "programLength",
-          "type": "seg"
-        },
-        {
-          "k": "ptChurn",
-          "type": "chips",
-          "src": "churn"
-        },
-        {
-          "k": "ptChurnAction",
-          "type": "chips",
-          "src": "churnAction"
-        },
-        {
-          "k": "ptMore",
-          "type": "area"
-        }
-      ]
-    },
-    {
-      "id": "athletes",
-      "fields": [
-        {
-          "k": "levels",
-          "type": "chips",
-          "list": "athleteLevels",
-          "ns": "enums.level"
-        },
-        {
-          "k": "format",
-          "type": "chips",
-          "list": "formats",
-          "ns": "enums.format"
-        },
-        {
-          "k": "count",
-          "type": "text"
-        },
-        {
-          "k": "groupSize",
-          "type": "text"
-        },
-        {
-          "k": "perWeek",
-          "type": "text"
-        },
-        {
-          "k": "age",
-          "type": "text"
-        },
-        {
-          "k": "current",
-          "type": "chips",
-          "list": "tracking",
-          "ns": "enums.tracking"
-        },
-        {
-          "k": "currentOther",
-          "type": "text"
-        },
-        {
-          "k": "currentPain",
-          "type": "area"
-        }
-      ]
-    },
-    {
-      "id": "plan",
-      "fields": [
-        {
-          "k": "planWho",
-          "type": "chips"
-        },
-        {
-          "k": "horizon",
-          "type": "chips"
-        },
-        {
-          "k": "plan",
-          "type": "chips"
-        },
-        {
-          "k": "athleteChange",
-          "type": "chips"
-        },
-        {
-          "k": "planText",
-          "type": "area"
-        }
-      ]
-    },
-    {
-      "id": "input",
-      "fields": [
-        {
-          "k": "logFields",
-          "type": "matrix",
-          "items": "logItems",
-          "opts": "logNeed"
-        },
-        {
-          "k": "logTime",
-          "type": "seg"
-        },
-        {
-          "k": "when",
-          "type": "chips"
-        },
-        {
-          "k": "idealLog",
-          "type": "area",
-          "ex": "athleteInput30s"
-        },
-        {
-          "k": "coachEnters",
-          "type": "chips"
-        },
-        {
-          "k": "notFilled",
-          "type": "chips"
-        },
-        {
-          "k": "motivate",
-          "type": "chips"
-        },
-        {
-          "k": "never",
-          "type": "area",
-          "ex": "comment"
-        }
-      ]
-    },
-    {
-      "id": "state",
-      "fields": [
-        {
-          "k": "stateFields",
-          "type": "matrix",
-          "items": "stateItems",
-          "opts": "stateNeed"
-        },
-        {
-          "k": "scale",
-          "type": "seg"
-        },
-        {
-          "k": "painInfo",
-          "type": "chips"
-        },
-        {
-          "k": "onBad",
-          "type": "chips"
-        },
-        {
-          "k": "hidden",
-          "type": "area"
-        },
-        {
-          "k": "lateCase",
-          "type": "area"
-        }
-      ]
-    },
-    {
-      "id": "coach",
-      "fields": [
-        {
-          "k": "coachSees",
-          "type": "chips"
-        },
-        {
-          "k": "coachSeesText",
-          "type": "area",
-          "ex": "coachViewAthlete"
-        },
-        {
-          "k": "groupSees",
-          "type": "chips"
-        },
-        {
-          "k": "groupSeesText",
-          "type": "area",
-          "ex": "coachViewGroup"
-        },
-        {
-          "k": "review",
-          "type": "chips"
-        },
-        {
-          "k": "coachDevice",
-          "type": "chips"
-        },
-        {
-          "k": "coachTime",
+          "k": "checkWho",
           "type": "seg"
         }
       ]
     },
     {
-      "id": "alerts",
+      "id": "daily",
       "fields": [
         {
-          "k": "alerts",
+          "k": "dailyWhat",
           "type": "chips"
         },
         {
-          "k": "alertsText",
-          "type": "area"
-        },
-        {
-          "k": "alertsHow",
-          "type": "chips"
-        }
-      ]
-    },
-    {
-      "id": "feedback",
-      "fields": [
-        {
-          "k": "feedback",
-          "type": "chips"
-        },
-        {
-          "k": "feedbackWhen",
-          "type": "seg"
-        },
-        {
-          "k": "feedbackText",
-          "type": "area"
-        }
-      ]
-    },
-    {
-      "id": "athlete",
-      "fields": [
-        {
-          "k": "athleteSees",
-          "type": "chips"
-        },
-        {
-          "k": "peers",
-          "type": "seg"
-        },
-        {
-          "k": "coachOnly",
-          "type": "area"
-        }
-      ]
-    },
-    {
-      "id": "access",
-      "fields": [
-        {
-          "k": "access",
-          "type": "chips"
-        },
-        {
-          "k": "accessText",
-          "type": "area"
+          "k": "dailyTime",
+          "type": "seg",
+          "src": "logTime"
         }
       ]
     },
     {
       "id": "main",
       "fields": [
-        {
-          "k": "mainProblem",
-          "type": "area"
-        },
         {
           "k": "more",
           "type": "area"
@@ -881,6 +603,9 @@
     "levels": [
       "competitive",
       "pro"
+    ],
+    "checkWhat": [
+      "comp"
     ]
   }
 }
