@@ -114,11 +114,12 @@
 
   function coaches(list) {
     return sec("Тренеры (" + list.length + ")", `<div class="r-scroll"><table class="r-table">
-      <tr><th>Тренер</th><th>Instagram</th><th>Замер</th><th>Отправлено</th></tr>
+      <tr><th>Тренер</th><th>Instagram</th><th>Ранг · медицина</th><th>Замер</th><th>Отправлено</th></tr>
       ${list.map((d, i) => {
         const c = d.coach || {}, a = d.coachAthlete || {};
         return `<tr><td><b>${esc(c.name || "Тренер " + (i + 1))}</b>${d.version > 1 ? " <small>v" + d.version + "</small>" : ""}${d.disciplineName ? "<br><small>" + esc(discName(d)) + "</small>" : ""}</td>
           <td>${ig(c.instagram)}</td>
+          <td>${esc(c.rank || "")}${c.medical ? "<br><small>" + esc(c.medical) + "</small>" : ""}</td>
           <td>${esc(a.checkEvery ? t("enums.ca.checkEvery." + a.checkEvery) : "")}</td>
           <td class="r-num">${d.submittedAt ? esc(new Date(d.submittedAt).toLocaleDateString("ru")) : ""}</td></tr>`;
       }).join("")}</table></div>`);

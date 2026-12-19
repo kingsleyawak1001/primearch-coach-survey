@@ -96,6 +96,7 @@
           <div class="brand">${esc(t("brand"))}</div>
           <h1>${esc(t("chooser.title"))}</h1>
           <p class="lead">${esc(t("chooser.lead"))}</p>
+          ${roles()}
           <ol class="steps">${t("chooser.steps").map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
           <p class="muted">${esc(t("chooser.how"))}</p>
         </header>
@@ -151,7 +152,7 @@
       responseId: uid(),
       discipline: D.id,
       disciplineName: "",
-      coach: { name: "", instagram: "" },
+      coach: { name: "", instagram: "", rank: "", medical: "" },
       exercises: D.exercises.map((e) => exFromDef(e)),
       ca,
       consent: false,
@@ -237,6 +238,7 @@
           <div class="brand">${esc(t("brand"))}</div>
           <h1><span aria-hidden="true">${D.icon || ""}</span> ${esc(dname)}</h1>
           <p class="lead">${esc(t("intro.lead"))}</p>
+          ${roles()}
           ${restored ? `<p class="note-ok">${esc(t("intro.draftRestored"))}</p>` : ""}
         </header>
         <form id="form" autocomplete="off" novalidate onsubmit="return false">
@@ -252,6 +254,10 @@
     app.addEventListener("input", onField);
     app.addEventListener("change", onField);
     app.addEventListener("click", onClick);
+  }
+
+  function roles() {
+    return `<div class="roles">${t("roles").map((r) => `<p><b>${esc(r.t)}</b> — ${esc(r.d)}</p>`).join("")}</div>`;
   }
 
   function section(id, body) {
@@ -297,8 +303,10 @@
     return section("about", `
       <p class="hint">${esc(t("about.note"))}</p>
       ${D.askName ? rf(t("about.disciplineName"), input("disciplineName", t("about.disciplineNamePh")), "", "f-disc") : ""}
+      ${rf(t("about.instagram"), `<span class="at-input"><span aria-hidden="true">@</span><input type="text" data-bind="coach.instagram" value="${esc(S.coach.instagram)}" placeholder="${esc(t("about.instagramPh"))}" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url"></span>`, t("about.instagramNote"), "f-ig")}
       ${rf(t("about.name"), `<input type="text" data-bind="coach.name" value="${esc(S.coach.name)}" placeholder="${esc(t("about.namePh"))}" autocomplete="name">`, "", "f-name", true)}
-      ${rf(t("about.instagram"), `<span class="at-input"><span aria-hidden="true">@</span><input type="text" data-bind="coach.instagram" value="${esc(S.coach.instagram)}" placeholder="${esc(t("about.instagramPh"))}" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url"></span>`, t("about.instagramNote"), "f-ig")}`);
+      ${rf(t("about.rank"), `<input type="text" data-bind="coach.rank" value="${esc(S.coach.rank)}" placeholder="${esc(t("about.rankPh"))}">`, "", "f-rank", true)}
+      ${rf(t("about.medical"), `<input type="text" data-bind="coach.medical" value="${esc(S.coach.medical)}" placeholder="${esc(t("about.medicalPh"))}">`, t("about.medicalNote"), "f-med", true)}`);
   }
   function igHandle(v) {
     let h = String(v || "").trim();
@@ -341,21 +349,16 @@
 
   function exSummary(ex) {
     const units = Object.keys(ex.units).map((k) => t("enums.unit." + ex.units[k])).join(", ");
-    const parts = [t("enums.record." + ex.record) + (units ? ` (${units})` : ""), t("enums.kind." + ex.kind)];
-    if (ex.better !== "none") parts.push(t("enums.better." + ex.better));
+    const parts = [t("exercises.sumRecord") + " " + t("enums.record." + ex.record).toLowerCase() + (units ? `, ${units}` : "")];
+    if (ex.better !== "none") parts.push(t("exercises.sumBetter") + " " + t("enums.better." + ex.better));
     if (ex.bilateral) parts.push(t("exercises.sumBilateral"));
     if (ex.isTest) parts.push(ex.everyWeeks ? t("exercises.sumTest", { n: ex.everyWeeks }) : t("exercises.sumTestPlain"));
-    parts.push(t("enums.enteredBy." + ex.enteredBy));
+    parts.push(t("exercises.sumWho") + " " + t("enums.enteredBy." + ex.enteredBy).toLowerCase());
     if (ex.priority) parts.unshift(t("exercises.sumPriority." + ex.priority));
     if (ex.frequency) parts.push(t("enums.frequency." + ex.frequency).toLowerCase());
     return parts.join(" · ");
   }
-  function exMetrics(ex) {
-    const out = [];
-    if (ex.resultMetric && ex.resultMetric !== "—") out.push(`<span><em>${esc(t("exercises.f.resultMetric"))}:</em> ${esc(ex.resultMetric)}</span>`);
-    if (ex.loadMetric && ex.loadMetric !== "—") out.push(`<span><em>${esc(t("exercises.f.loadMetric"))}:</em> ${esc(ex.loadMetric)}</span>`);
-    return out.join("");
-  }
+
 
   function exCard(ex, i) {
     const st = exStatus(ex);
@@ -375,8 +378,8 @@
     ).join("");
     return `<article class="exc exc-${st}${open ? " is-open" : ""}" data-i="${i}">
       <div class="exc-head"><span class="exc-title">${esc(ex.name || t("exercises.newName"))}</span><span class="badge b-${st}">${esc(t("exercises.badge." + st))}</span></div>
+      ${def && def.example ? `<p class="exc-desc">${esc(L(def.example))}</p>` : ""}
       <p class="exc-sum">${esc(exSummary(ex))}</p>
-      <div class="exc-metrics">${exMetrics(ex)}</div>
       ${open ? `<div class="editor">
         ${field(t("exercises.f.name"), input(p + "name"))}
         <h5 class="ed-h">${esc(t("exercises.groups.how"))}</h5>
@@ -404,7 +407,6 @@
         <div class="field"><span class="lbl">${esc(t("exercises.f.enteredBy"))}</span>${seg(p + "enteredBy", C.enteredBy, (v) => t("enums.enteredBy." + v))}</div>
         <div class="field"><span class="lbl">${esc(t("exercises.f.levels"))}</span>${chips(p + "levels", C.athleteLevels, "enums.level")}<span class="hint">${esc(t("exercises.f.levelsNote"))}</span></div>
         ${field(t("exercises.f.comment"), textarea(p + "comment", "", 2))}
-        ${def && def.example ? exampleBox(def.example, t("example")) : ""}
       </div>` : ""}
       <div class="actions">
         ${open
@@ -520,7 +522,6 @@
     b.className = "badge b-" + st;
     b.textContent = t("exercises.badge." + st);
     el.querySelector(".exc-sum").textContent = exSummary(ex);
-    el.querySelector(".exc-metrics").innerHTML = exMetrics(ex);
   }
 
   function onField(e) {
@@ -657,7 +658,7 @@
       lang: LANG,
       submittedAt: new Date().toISOString(),
       discipline: S.discipline,
-      coach: { name: S.coach.name.trim(), instagram: igHandle(S.coach.instagram) },
+      coach: { name: S.coach.name.trim(), instagram: igHandle(S.coach.instagram), rank: S.coach.rank.trim(), medical: S.coach.medical.trim() },
       exercises: S.exercises.map((e) => {
         const st = exStatus(e);
         return {
