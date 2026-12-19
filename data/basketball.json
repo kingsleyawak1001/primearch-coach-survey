@@ -1,0 +1,189 @@
+{
+  "id": "basketball",
+  "name": {
+    "ru": "Баскетбол"
+  },
+  "icon": "🏀",
+  "styleHint": {
+    "ru": "Например: детская школа, юниоры, любители, стритбол 3×3"
+  },
+  "termExamples": {
+    "result": {
+      "ru": "высота прыжка ↑ или время челнока ↓"
+    },
+    "load": {
+      "ru": "минуты на площадке и прыжки за неделю"
+    },
+    "test": {
+      "ru": "прыжок и спринт раз в 6 недель"
+    }
+  },
+  "exercises": [
+    {
+      "id": "vertical",
+      "name": {
+        "ru": "Прыжок вверх с места"
+      },
+      "record": "height",
+      "kind": "result",
+      "better": "up",
+      "resultMetric": {
+        "ru": "Сантиметры"
+      },
+      "loadMetric": {
+        "ru": "—"
+      },
+      "test": {
+        "protocol": {
+          "ru": "Отметка на щите или стене, 3 попытки — лучшая"
+        },
+        "everyWeeks": 6
+      },
+      "example": {
+        "ru": "Высота касания минус рост с поднятой рукой. Вводит тренер."
+      },
+      "enteredBy": "coach"
+    },
+    {
+      "id": "approach",
+      "name": {
+        "ru": "Прыжок с разбега"
+      },
+      "record": "height",
+      "kind": "result",
+      "better": "up",
+      "resultMetric": {
+        "ru": "Сантиметры"
+      },
+      "loadMetric": {
+        "ru": "—"
+      },
+      "test": {
+        "protocol": {
+          "ru": "2–3 шага разбега, 3 попытки"
+        },
+        "everyWeeks": 6
+      },
+      "example": {
+        "ru": "С 2–3 шагов разбега, касание рукой. Вводит тренер."
+      },
+      "enteredBy": "coach"
+    },
+    {
+      "id": "sprint",
+      "name": {
+        "ru": "Спринт через всю площадку (28 м)"
+      },
+      "record": "time",
+      "kind": "result",
+      "better": "down",
+      "resultMetric": {
+        "ru": "Время"
+      },
+      "loadMetric": {
+        "ru": "—"
+      },
+      "test": {
+        "protocol": {
+          "ru": "Старт с места, 2 попытки"
+        },
+        "everyWeeks": 6
+      },
+      "example": {
+        "ru": "Время с места до противоположной лицевой. Вводит тренер."
+      },
+      "enteredBy": "coach"
+    },
+    {
+      "id": "lane",
+      "name": {
+        "ru": "Челнок в трёхсекундной зоне"
+      },
+      "record": "time",
+      "kind": "result",
+      "better": "down",
+      "resultMetric": {
+        "ru": "Время"
+      },
+      "loadMetric": {
+        "ru": "—"
+      },
+      "test": {
+        "protocol": {
+          "ru": "Стандартный lane agility drill, 2 попытки"
+        },
+        "everyWeeks": 6
+      },
+      "example": {
+        "ru": "Защитные перемещения вокруг зоны. Вводит тренер."
+      },
+      "enteredBy": "coach"
+    },
+    {
+      "id": "ft",
+      "name": {
+        "ru": "Штрафные броски из 20"
+      },
+      "record": "reps",
+      "kind": "result",
+      "better": "up",
+      "resultMetric": {
+        "ru": "Попаданий из 20"
+      },
+      "loadMetric": {
+        "ru": "—"
+      },
+      "test": {
+        "protocol": {
+          "ru": "20 бросков, после разминки"
+        },
+        "everyWeeks": 4
+      },
+      "example": {
+        "ru": "Число попаданий подряд в серии из 20. Можно после нагрузки. Вводит тренер или игрок."
+      },
+      "enteredBy": "coach"
+    },
+    {
+      "id": "beep",
+      "name": {
+        "ru": "Бип-тест 20 м"
+      },
+      "record": "level",
+      "kind": "result",
+      "better": "up",
+      "resultMetric": {
+        "ru": "Уровень"
+      },
+      "loadMetric": {
+        "ru": "—"
+      },
+      "test": {
+        "protocol": {
+          "ru": "По аудиозаписи до отказа"
+        },
+        "everyWeeks": 8
+      },
+      "example": {
+        "ru": "Выносливость. Вводит тренер."
+      },
+      "enteredBy": "coach"
+    }
+  ],
+  "suggestions": [],
+  "technicalActions": [],
+  "example": {
+    "coachViewAthlete": {
+      "ru": "Прыжок и спринт раз в 6 недель, процент штрафных, жалобы на колени и голеностоп."
+    },
+    "coachViewGroup": {
+      "ru": "У кого падает прыжок — признак усталости, кто вырос в штрафных."
+    },
+    "athleteInput30s": {
+      "ru": "Тренировка 2 часа, тяжесть 7/10. Колено ноет после прыжков."
+    },
+    "comment": {
+      "ru": "Прыжок вверх можно мерить каждую неделю — быстро и показывает усталость."
+    }
+  }
+}

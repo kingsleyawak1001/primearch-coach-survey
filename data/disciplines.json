@@ -16,7 +16,20 @@
       },
       "items": [
         "swimming",
-        "water-polo"
+        "water-polo",
+        "synchro"
+      ]
+    },
+    {
+      "title": {
+        "ru": "Командные виды"
+      },
+      "items": [
+        "football",
+        "futsal",
+        "basketball",
+        "american-football",
+        "rugby"
       ]
     },
     {

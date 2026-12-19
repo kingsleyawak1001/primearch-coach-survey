@@ -1,0 +1,188 @@
+{
+  "id": "rugby",
+  "name": {
+    "ru": "Регби"
+  },
+  "icon": "🏉",
+  "styleHint": {
+    "ru": "Например: регби-15, регби-7, любители и юниоры"
+  },
+  "termExamples": {
+    "result": {
+      "ru": "время 40 м ↓ или уровень бронко ↑"
+    },
+    "load": {
+      "ru": "минуты игры и контакты за неделю"
+    },
+    "test": {
+      "ru": "спринт и бронко раз в 6–8 недель"
+    }
+  },
+  "exercises": [
+    {
+      "id": "sprint10",
+      "name": {
+        "ru": "Спринт 10 м"
+      },
+      "record": "time",
+      "kind": "result",
+      "better": "down",
+      "resultMetric": {
+        "ru": "Время"
+      },
+      "loadMetric": {
+        "ru": "—"
+      },
+      "test": {
+        "protocol": {
+          "ru": "Старт с места, 2 попытки"
+        },
+        "everyWeeks": 6
+      },
+      "example": {
+        "ru": "Стартовая скорость. Вводит тренер."
+      },
+      "enteredBy": "coach"
+    },
+    {
+      "id": "sprint40",
+      "name": {
+        "ru": "Спринт 40 м"
+      },
+      "record": "time",
+      "kind": "result",
+      "better": "down",
+      "resultMetric": {
+        "ru": "Время"
+      },
+      "loadMetric": {
+        "ru": "—"
+      },
+      "test": {
+        "protocol": {
+          "ru": "Старт с места, 2 попытки"
+        },
+        "everyWeeks": 6
+      },
+      "example": {
+        "ru": "Максимальная скорость. Вводит тренер."
+      },
+      "enteredBy": "coach"
+    },
+    {
+      "id": "bronco",
+      "name": {
+        "ru": "Бронко-тест (1200 м челноком)"
+      },
+      "record": "time",
+      "kind": "result",
+      "better": "down",
+      "resultMetric": {
+        "ru": "Время"
+      },
+      "loadMetric": {
+        "ru": "—"
+      },
+      "test": {
+        "protocol": {
+          "ru": "20-40-60 м туда-обратно, 5 серий без отдыха"
+        },
+        "everyWeeks": 8
+      },
+      "example": {
+        "ru": "Челнок 20-40-60 м, 5 повторов. Выносливость. Вводит тренер."
+      },
+      "enteredBy": "coach"
+    },
+    {
+      "id": "broad",
+      "name": {
+        "ru": "Прыжок в длину с места"
+      },
+      "record": "distance",
+      "kind": "result",
+      "better": "up",
+      "resultMetric": {
+        "ru": "Сантиметры"
+      },
+      "loadMetric": {
+        "ru": "—"
+      },
+      "test": {
+        "protocol": {
+          "ru": "3 попытки — лучшая"
+        },
+        "everyWeeks": 6
+      },
+      "example": {
+        "ru": "Вводит тренер."
+      },
+      "enteredBy": "coach"
+    },
+    {
+      "id": "pullups",
+      "name": {
+        "ru": "Подтягивания на максимум"
+      },
+      "record": "reps",
+      "kind": "result",
+      "better": "up",
+      "resultMetric": {
+        "ru": "Повторов"
+      },
+      "loadMetric": {
+        "ru": "—"
+      },
+      "test": {
+        "protocol": {
+          "ru": "Полная амплитуда, без раскачки"
+        },
+        "everyWeeks": 6
+      },
+      "example": {
+        "ru": "Вводит тренер."
+      },
+      "enteredBy": "coach"
+    },
+    {
+      "id": "bench",
+      "name": {
+        "ru": "Жим лёжа: максимум на 3 повтора"
+      },
+      "record": "reps_load",
+      "kind": "result",
+      "better": "up",
+      "resultMetric": {
+        "ru": "Вес, кг"
+      },
+      "loadMetric": {
+        "ru": "—"
+      },
+      "test": {
+        "protocol": {
+          "ru": "После разминки, страховка"
+        },
+        "everyWeeks": 8
+      },
+      "example": {
+        "ru": "Вводит игрок или тренер."
+      }
+    }
+  ],
+  "suggestions": [],
+  "technicalActions": [],
+  "example": {
+    "coachViewAthlete": {
+      "ru": "Спринт и бронко раз в 2 месяца, силовые, жалобы на плечо, шею и голову."
+    },
+    "coachViewGroup": {
+      "ru": "Кто готов играть, кто после сотрясения — протокол возвращения."
+    },
+    "athleteInput30s": {
+      "ru": "Контактная тренировка, тяжесть 9/10. Шея ноет."
+    },
+    "comment": {
+      "ru": "Бронко-тест игроки не любят, но он лучше всего показывает готовность."
+    }
+  }
+}

@@ -1,0 +1,189 @@
+{
+  "id": "american-football",
+  "name": {
+    "ru": "Американский футбол"
+  },
+  "icon": "🏈",
+  "styleHint": {
+    "ru": "Например: любительские клубы, юниоры; линия, скилл-позиции"
+  },
+  "termExamples": {
+    "result": {
+      "ru": "время 40 ярдов ↓ или жим 102 кг на повторы ↑"
+    },
+    "load": {
+      "ru": "тренировок и контактов за неделю"
+    },
+    "test": {
+      "ru": "40 ярдов и жим раз в 8 недель"
+    }
+  },
+  "exercises": [
+    {
+      "id": "dash40",
+      "name": {
+        "ru": "Спринт 40 ярдов (36,6 м)"
+      },
+      "record": "time",
+      "kind": "result",
+      "better": "down",
+      "resultMetric": {
+        "ru": "Время"
+      },
+      "loadMetric": {
+        "ru": "—"
+      },
+      "test": {
+        "protocol": {
+          "ru": "С трёх точек опоры, 2 попытки"
+        },
+        "everyWeeks": 8
+      },
+      "example": {
+        "ru": "Главный тест скорости. Отметить ручной или электронный хронометраж. Вводит тренер."
+      },
+      "enteredBy": "coach"
+    },
+    {
+      "id": "bench225",
+      "name": {
+        "ru": "Жим 102 кг (225 фунтов) на максимум повторов"
+      },
+      "record": "reps",
+      "kind": "result",
+      "better": "up",
+      "resultMetric": {
+        "ru": "Повторов"
+      },
+      "loadMetric": {
+        "ru": "—"
+      },
+      "test": {
+        "protocol": {
+          "ru": "После разминки, до отказа с правильной техникой"
+        },
+        "everyWeeks": 8
+      },
+      "example": {
+        "ru": "Для линии; для лёгких позиций — свой вес. Вводит тренер."
+      },
+      "enteredBy": "coach"
+    },
+    {
+      "id": "vertical",
+      "name": {
+        "ru": "Прыжок вверх с места"
+      },
+      "record": "height",
+      "kind": "result",
+      "better": "up",
+      "resultMetric": {
+        "ru": "Сантиметры"
+      },
+      "loadMetric": {
+        "ru": "—"
+      },
+      "test": {
+        "protocol": {
+          "ru": "3 попытки — лучшая"
+        },
+        "everyWeeks": 6
+      },
+      "example": {
+        "ru": "Вводит тренер."
+      },
+      "enteredBy": "coach"
+    },
+    {
+      "id": "broad",
+      "name": {
+        "ru": "Прыжок в длину с места"
+      },
+      "record": "distance",
+      "kind": "result",
+      "better": "up",
+      "resultMetric": {
+        "ru": "Сантиметры"
+      },
+      "loadMetric": {
+        "ru": "—"
+      },
+      "test": {
+        "protocol": {
+          "ru": "3 попытки — лучшая"
+        },
+        "everyWeeks": 6
+      },
+      "example": {
+        "ru": "Вводит тренер."
+      },
+      "enteredBy": "coach"
+    },
+    {
+      "id": "shuttle",
+      "name": {
+        "ru": "Челнок 5-10-5 (pro agility)"
+      },
+      "record": "time",
+      "kind": "result",
+      "better": "down",
+      "resultMetric": {
+        "ru": "Время"
+      },
+      "loadMetric": {
+        "ru": "—"
+      },
+      "test": {
+        "protocol": {
+          "ru": "2 попытки — лучшая"
+        },
+        "everyWeeks": 6
+      },
+      "example": {
+        "ru": "Вводит тренер."
+      },
+      "enteredBy": "coach"
+    },
+    {
+      "id": "cone",
+      "name": {
+        "ru": "Тест «3 конуса»"
+      },
+      "record": "time",
+      "kind": "result",
+      "better": "down",
+      "resultMetric": {
+        "ru": "Время"
+      },
+      "loadMetric": {
+        "ru": "—"
+      },
+      "test": {
+        "protocol": {
+          "ru": "Стандартная L-схема, 2 попытки"
+        },
+        "everyWeeks": 6
+      },
+      "example": {
+        "ru": "Вводит тренер."
+      },
+      "enteredBy": "coach"
+    }
+  ],
+  "suggestions": [],
+  "technicalActions": [],
+  "example": {
+    "coachViewAthlete": {
+      "ru": "Тесты комбайна раз в 2 месяца, силовые максимумы, жалобы на плечи и голову после контактов."
+    },
+    "coachViewGroup": {
+      "ru": "Кто прибавил по позициям, кто после удара по голове — допуск."
+    },
+    "athleteInput30s": {
+      "ru": "Тренировка с контактом, тяжесть 8/10. Голова не болит."
+    },
+    "comment": {
+      "ru": "Тесты как на комбайне — игроки их знают и любят сравнивать."
+    }
+  }
+}

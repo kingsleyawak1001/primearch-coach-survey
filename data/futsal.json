@@ -1,0 +1,164 @@
+{
+  "id": "futsal",
+  "name": {
+    "ru": "Мини-футбол"
+  },
+  "icon": "🥅",
+  "styleHint": {
+    "ru": "Например: футзал, любительские лиги, детские группы"
+  },
+  "termExamples": {
+    "result": {
+      "ru": "время 20 м ↓ или повторные спринты ↑"
+    },
+    "load": {
+      "ru": "минуты на площадке за неделю"
+    },
+    "test": {
+      "ru": "спринт и повторные спринты раз в 6 недель"
+    }
+  },
+  "exercises": [
+    {
+      "id": "sprint5",
+      "name": {
+        "ru": "Спринт 5 м"
+      },
+      "record": "time",
+      "kind": "result",
+      "better": "down",
+      "resultMetric": {
+        "ru": "Время"
+      },
+      "loadMetric": {
+        "ru": "—"
+      },
+      "test": {
+        "protocol": {
+          "ru": "Старт с места, 2 попытки, зал"
+        },
+        "everyWeeks": 6
+      },
+      "example": {
+        "ru": "Стартовая скорость — главное в футзале. Вводит тренер."
+      },
+      "enteredBy": "coach"
+    },
+    {
+      "id": "sprint20",
+      "name": {
+        "ru": "Спринт 20 м"
+      },
+      "record": "time",
+      "kind": "result",
+      "better": "down",
+      "resultMetric": {
+        "ru": "Время"
+      },
+      "loadMetric": {
+        "ru": "—"
+      },
+      "test": {
+        "protocol": {
+          "ru": "Старт с места, 2 попытки — лучшая"
+        },
+        "everyWeeks": 6
+      },
+      "example": {
+        "ru": "Время с места. Вводит тренер."
+      },
+      "enteredBy": "coach"
+    },
+    {
+      "id": "rsa",
+      "name": {
+        "ru": "Повторные спринты 6×20 м"
+      },
+      "record": "time",
+      "kind": "result",
+      "better": "down",
+      "resultMetric": {
+        "ru": "Среднее время спринта"
+      },
+      "loadMetric": {
+        "ru": "—"
+      },
+      "test": {
+        "protocol": {
+          "ru": "6 спринтов по 20 м, отдых 20 с, считаем среднее"
+        },
+        "everyWeeks": 6
+      },
+      "example": {
+        "ru": "Среднее и падение к последнему отрезку. Отдых 20 с. Вводит тренер."
+      },
+      "enteredBy": "coach"
+    },
+    {
+      "id": "agility",
+      "name": {
+        "ru": "Челнок 5-10-5"
+      },
+      "record": "time",
+      "kind": "result",
+      "better": "down",
+      "resultMetric": {
+        "ru": "Время"
+      },
+      "loadMetric": {
+        "ru": "—"
+      },
+      "test": {
+        "protocol": {
+          "ru": "3 конуса через 5 м, 2 попытки"
+        },
+        "everyWeeks": 6
+      },
+      "example": {
+        "ru": "Смена направления. Вводит тренер."
+      },
+      "enteredBy": "coach"
+    },
+    {
+      "id": "yoyo",
+      "name": {
+        "ru": "Йо-йо тест (Yo-Yo IR1)"
+      },
+      "record": "level",
+      "kind": "result",
+      "better": "up",
+      "resultMetric": {
+        "ru": "Уровень"
+      },
+      "loadMetric": {
+        "ru": "—"
+      },
+      "test": {
+        "protocol": {
+          "ru": "По аудиозаписи, до 2 опозданий"
+        },
+        "everyWeeks": 8
+      },
+      "example": {
+        "ru": "Выносливость. Вводит тренер."
+      },
+      "enteredBy": "coach"
+    }
+  ],
+  "suggestions": [],
+  "technicalActions": [],
+  "example": {
+    "coachViewAthlete": {
+      "ru": "Спринты и повторные спринты раз в 6 недель, жалобы на голеностоп и пах."
+    },
+    "coachViewGroup": {
+      "ru": "Кто сильнее всех падает к последнему спринту."
+    },
+    "athleteInput30s": {
+      "ru": "Тренировка 75 мин, тяжесть 8/10. Голеностоп в порядке."
+    },
+    "comment": {
+      "ru": "Тесты в зале на том же покрытии, иначе не сравнить."
+    }
+  }
+}

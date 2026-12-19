@@ -115,7 +115,7 @@
   function exFromDef(def, extra) {
     const units = {};
     const rt = C.recordTypes[def.record] || C.recordTypes.reps;
-    Object.keys(rt.units).forEach((k) => (units[k] = rt.units[k][0]));
+    Object.keys(rt.units).forEach((k) => (units[k] = (def.units && def.units[k]) || rt.units[k][0]));
     return Object.assign({
       id: def.id,
       name: L(def.name),
@@ -130,7 +130,7 @@
       everyWeeks: def.test && def.test.everyWeeks ? String(def.test.everyWeeks) : "",
       loadCorridor: "",
       overloadSign: "",
-      enteredBy: "athlete",
+      enteredBy: def.enteredBy || "athlete",
       comment: "",
       accepted: false,
       removed: false,
