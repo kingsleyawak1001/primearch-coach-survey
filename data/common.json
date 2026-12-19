@@ -535,6 +535,29 @@
       "feel",
       "pain",
       "note"
+    ],
+    "wWhat": [
+      "mood",
+      "energy",
+      "body",
+      "sleep",
+      "stress",
+      "discomfort"
+    ],
+    "wScale": [
+      "emoji",
+      "s5",
+      "s10"
+    ],
+    "wWhen": [
+      "before",
+      "after",
+      "both"
+    ],
+    "wEvery": [
+      "each",
+      "week",
+      "month"
     ]
   },
   "caBlocks": [
@@ -607,5 +630,42 @@
     "checkWhat": [
       "comp"
     ]
-  }
+  },
+  "wellBlocks": [
+    {
+      "id": "wmark",
+      "fields": [
+        {
+          "k": "wWhat",
+          "type": "chips"
+        },
+        {
+          "k": "wScale",
+          "type": "seg"
+        }
+      ]
+    },
+    {
+      "id": "wwhen",
+      "fields": [
+        {
+          "k": "wWhen",
+          "type": "seg"
+        },
+        {
+          "k": "wEvery",
+          "type": "seg"
+        }
+      ]
+    },
+    {
+      "id": "main",
+      "fields": [
+        {
+          "k": "more",
+          "type": "area"
+        }
+      ]
+    }
+  ]
 }

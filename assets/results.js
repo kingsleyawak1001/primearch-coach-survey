@@ -7,7 +7,7 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const url = (p) => new URL(p, document.baseURI).href;
 
-  let T = {}, C = null, LIST = null, NAMES = {};
+  let T = {}, C = null, LIST = null, NAMES = {}, WELL = {};
   let ALL = [];          // все загруженные ответы
   let latestOnly = true;
   let current = null;    // выбранная дисциплина
@@ -20,6 +20,7 @@
     const ids = LIST.groups.flatMap((g) => g.items).concat([LIST.other]);
     const ds = await Promise.all(ids.map((id) => fetch(url("data/" + id + ".json")).then((r) => r.json())));
     ds.forEach((d) => (NAMES[d.id] = (d.name && d.name.ru) || d.id));
+    ds.forEach((d) => { if (d.wellbeing) WELL[d.id] = true; });
 
     try {
       const saved = JSON.parse(localStorage.getItem(KEY_STORE) || "{}");
@@ -108,7 +109,8 @@
   }
 
   function renderDisc(list) {
-    return [coaches(list), exercises(list), coachAthlete(list)].join("");
+    const well = WELL[list[0].discipline];
+    return [coaches(list), well ? "" : exercises(list), coachAthlete(list, well)].join("");
   }
   const sec = (title, body) => `<section class="sec"><h2>${esc(title)}</h2>${body}</section>`;
 
@@ -120,7 +122,7 @@
         return `<tr><td><b>${esc(c.name || "Тренер " + (i + 1))}</b>${d.version > 1 ? " <small>v" + d.version + "</small>" : ""}${d.disciplineName ? "<br><small>" + esc(discName(d)) + "</small>" : ""}</td>
           <td>${ig(c.instagram)}</td>
           <td>${esc(c.rank || "")}${c.medical ? "<br><small>" + esc(c.medical) + "</small>" : ""}</td>
-          <td>${esc(a.checkEvery ? t("enums.ca.checkEvery." + a.checkEvery) : "")}</td>
+          <td>${esc(a.checkEvery ? t("enums.ca.checkEvery." + a.checkEvery) : a.wEvery ? t("enums.ca.wEvery." + a.wEvery) : "")}</td>
           <td class="r-num">${d.submittedAt ? esc(new Date(d.submittedAt).toLocaleDateString("ru")) : ""}</td></tr>`;
       }).join("")}</table></div>`);
   }
@@ -192,9 +194,9 @@
     </table></div><p class="hint">Числа — сколько тренеров выбрали вариант. Сверху — то, что чаще нужно.</p>`;
   }
 
-  function coachAthlete(list) {
+  function coachAthlete(list, well) {
     const has = (b) => list.some((d) => b.fields.some((f) => { const v = (d.coachAthlete || {})[f.k]; return Array.isArray(v) ? v.length : v && typeof v === "object" ? Object.keys(v).length : v; }));
-    return C.caBlocks.filter((b) => !b.only || has(b)).map((b, i) => sec("3." + (i + 1) + " " + t("coachAthlete.g." + b.id), b.fields.map((f) => {
+    return (well ? C.wellBlocks : C.caBlocks).filter((b) => !b.only || has(b)).map((b, i) => sec((well ? "2." : "3.") + (i + 1) + " " + t("coachAthlete.g." + b.id), b.fields.map((f) => {
       const label = t("coachAthlete.f." + f.k);
       if (f.type === "matrix") return `<div class="r-q"><h4>${esc(label)}</h4>${matrix(list, f)}</div>`;
       if (f.type === "chips" || f.type === "seg") return `<div class="r-q"><h4>${esc(label)}</h4>${tally(list, f)}</div>`;

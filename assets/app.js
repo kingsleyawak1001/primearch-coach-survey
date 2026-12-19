@@ -57,6 +57,7 @@
       D = await getJSON("data/" + disc + ".json");
       EX = D.example ? D : await getJSON("data/" + list.exampleSource + ".json");
       if (D.group || D.clients) applyGroupWording();
+      if (D.wellbeing) { SECTIONS = ["about", "coachAthlete"]; Object.entries(T.wellOverride || {}).forEach(([k, v]) => setPath(T, k, v)); }
     } catch (e) {
       app.innerHTML = `<div class="wrap"><p class="err">${esc(t("errors.load"))}</p></div>`;
       return;
@@ -75,7 +76,7 @@
     T = sw(T);
     Object.keys(over).forEach((k) => setPath(T, k, over[k]));
   }
-  const caBlocks = () => C.caBlocks.filter((b) => !b.only || (b.only === "group" && D.group) || (b.only === "clients" && D.clients));
+  const caBlocks = () => D.wellbeing ? C.wellBlocks : C.caBlocks.filter((b) => !b.only || (b.only === "group" && D.group) || (b.only === "clients" && D.clients));
 
   // ---------- chooser ----------
   async function renderChooser(list, error) {
@@ -84,7 +85,7 @@
     const ds = {};
     (await Promise.all(ids.map((id) => getJSON("data/" + id + ".json")))).forEach((d) => (ds[d.id] = d));
     const card = (d, isOther) => {
-      const sub = isOther ? t("chooser.otherHint") : d.exercises.map((e) => L(e.name)).join(" · ");
+      const sub = isOther ? t("chooser.otherHint") : d.wellbeing ? t("chooser.wellHint") : d.exercises.map((e) => L(e.name)).join(" · ");
       return `<a class="pick-card${isOther ? " pick-other" : ""}" href="${esc(url(d.id + "/"))}">
         <span class="pick-icon" aria-hidden="true">${d.icon || ""}</span>
         <span><b>${esc(L(d.name))}</b><small>${esc(sub)}</small></span>
@@ -171,7 +172,7 @@
           S = Object.assign(f, s);
           S.coach = Object.assign(f.coach, s.coach);
           S.ca = Object.assign(f.ca, s.ca);
-          S.exercises = s.exercises.map((e) => Object.assign(exFromDef({ id: e.id, name: e.name, record: e.record }), e));
+          S.exercises = D.wellbeing ? [] : s.exercises.map((e) => Object.assign(exFromDef({ id: e.id, name: e.name, record: e.record }), e));
           return true;
         }
       }
@@ -218,7 +219,7 @@
   }
 
   // ---------- render: survey ----------
-  const SECTIONS = ["about", "exercises", "coachAthlete"];
+  let SECTIONS = ["about", "exercises", "coachAthlete"];
 
   function renderSurvey(restored) {
     const dname = L(D.name);
@@ -243,7 +244,7 @@
         </header>
         <form id="form" autocomplete="off" novalidate onsubmit="return false">
           ${secAbout()}
-          ${secExercises()}
+          ${D.wellbeing ? "" : secExercises()}
           ${secCoachAthlete()}
           ${secSubmit()}
         </form>
