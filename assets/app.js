@@ -74,7 +74,6 @@
     const over = T.groupOverride || {};
     T = sw(T);
     Object.keys(over).forEach((k) => setPath(T, k, over[k]));
-    if (T.guide.parts && T.guide.partsGroup) T.guide.parts[2].d = T.guide.partsGroup;
   }
   const caBlocks = () => C.caBlocks.filter((b) => !b.only || (b.only === "group" && D.group) || (b.only === "clients" && D.clients));
 
@@ -238,7 +237,6 @@
           <div class="brand">${esc(t("brand"))}</div>
           <h1><span aria-hidden="true">${D.icon || ""}</span> ${esc(dname)}</h1>
           <p class="lead">${esc(t("intro.lead"))}</p>
-          ${guide(restored)}
           ${restored ? `<p class="note-ok">${esc(t("intro.draftRestored"))}</p>` : ""}
         </header>
         <form id="form" autocomplete="off" novalidate onsubmit="return false">
@@ -254,27 +252,6 @@
     app.addEventListener("input", onField);
     app.addEventListener("change", onField);
     app.addEventListener("click", onClick);
-  }
-
-  function guide(restored) {
-    const te = D.termExamples || {};
-    const ex = (k) => (te[k] ? `<span class="term-ex">${esc(t("guide.inYourSport"))}: ${esc(L(te[k]))}</span>` : "");
-    const terms = t("guide.terms").map((x) => `<li><b>${esc(x.t)}</b> — ${esc(x.d)}${x.k ? ex(x.k) : ""}</li>`).join("");
-    const parts = t("guide.parts").map((x, i) => `<li><span class="n">${i + 1}</span><div><b>${esc(x.t)}</b> <small>${esc(x.m)}</small><br>${esc(x.d)}</div></li>`).join("");
-    return `<details class="guide"${restored ? "" : " open"}>
-      <summary>${esc(t("guide.title"))}</summary>
-      <div class="guide-body">
-        <p>${esc(t("guide.why"))}</p>
-        <h4>${esc(t("guide.partsTitle"))}</h4>
-        <ol class="parts">${parts}</ol>
-        <h4>${esc(t("guide.formatTitle"))}</h4>
-        <ul>${t("guide.format").map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-        <h4>${esc(t("guide.termsTitle"))}</h4>
-        <ul class="terms">${terms}</ul>
-        <h4>${esc(t("guide.resultTitle"))}</h4>
-        <p>${esc(t("guide.result"))}</p>
-      </div>
-    </details>`;
   }
 
   function section(id, body) {
